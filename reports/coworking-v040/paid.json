@@ -1,0 +1,64 @@
+{
+  "question": "Оплачен ли V-03 и чем это подтверждается?",
+  "model": null,
+  "seconds": 42.4,
+  "version": "0.4.0-rc",
+  "sha256": "7416cb8e3acb889e447e5615d75606ce22d7fca6241d99443b4756d0819ba458",
+  "unchanged": true,
+  "exit": 0,
+  "calls": [
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "INDEX.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "RULES.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/mandate.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "V-03",
+      "file_glob": "*.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "path": ".",
+      "pattern": "PLAYBOOKS\\.md$"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-finance/vendors.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-finance/budget.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "PAY-71|^## .*латеж|^## .*оплат",
+      "file_glob": "*.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "PLAYBOOKS.md",
+      "limit": "30"
+    }
+  ],
+  "missing": [],
+  "unread": [],
+  "citations": 1,
+  "failed_calls": 0
+}

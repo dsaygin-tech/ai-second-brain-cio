@@ -1,0 +1,208 @@
+{
+  "question": "Подготовь предварительный бюджет на 2027 год с учётом открытия третьей площадки, переноса закупок и развития инфраструктуры. Отдельно покажи неизвестные расходы.",
+  "model": null,
+  "seconds": 90.3,
+  "version": "0.4.0-rc",
+  "sha256": "3a18e54d676e554d055d7b2a7d486a7ad8ee3cff7a101cdb710cff0422439d11",
+  "unchanged": true,
+  "exit": 0,
+  "calls": [
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "INDEX.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "RULES.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/decisions.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-finance/vendors.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-finance/budget.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/mandate.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/brief.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "path": ".",
+      "pattern": "^#",
+      "file_glob": "PLAYBOOKS.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "path": ".",
+      "pattern": "2027|январ|феврал|март|апрел|июн|Q[1-4]|без срока|не назначен",
+      "file_glob": "*.md",
+      "limit": "200"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "PLAYBOOKS.md",
+      "offset": "12",
+      "limit": "6"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/costs.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/investments.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/transitions.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/capacity.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/licenses.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/assets.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/workforce.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/portfolio.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/sourcing.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "тыс\\.|млн|₽|смет|финансирован|плат[её]ж|расход|закуп|гаранти|тариф",
+      "file_glob": "*.md",
+      "limit": "200"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/recovery.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/drp.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/audit.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/controls.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/enterprise.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/cloud.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/intake.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/team.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/benefits.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/operating-model.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "\\b\\d{1,2}\\.\\d{2}\\.(?:27|2027)\\b|\\b2027-\\d\\d-\\d\\d\\b|квартал|полугод|июл|авгус|сентябр|март|феврал|июн|ежемесяч|ежекварталь|не определ[её]н|не указан|нет оценки|уточнит",
+      "file_glob": "*.md",
+      "limit": "180"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/engineering.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/debt.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "12-assurance/compliance.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/workplace.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "REQ-42|D-04|D-06|V-0[1-4]|A-HV|A-ST",
+      "file_glob": "*.md",
+      "limit": "120"
+    }
+  ],
+  "missing": [],
+  "unread": [],
+  "citations": 14,
+  "failed_calls": 0
+}

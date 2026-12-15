@@ -1,0 +1,242 @@
+{
+  "question": "Что вынести на бюджетный комитет по плану 2027 года?",
+  "model": null,
+  "seconds": 171.8,
+  "version": "0.4.0-rc",
+  "sha256": "3a18e54d676e554d055d7b2a7d486a7ad8ee3cff7a101cdb710cff0422439d11",
+  "unchanged": true,
+  "exit": 0,
+  "calls": [
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "INDEX.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "RULES.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/decisions.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-finance/vendors.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-finance/budget.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/mandate.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/brief.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "path": "PLAYBOOKS.md",
+      "pattern": "^#",
+      "limit": "30"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "2027|млн|тыс\\.|CAPEX|OPEX|бюджетн.*комитет",
+      "file_glob": "*.md",
+      "limit": "250"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "PLAYBOOKS.md",
+      "offset": "12",
+      "limit": "6"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/investments.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/costs.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/sourcing.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/licenses.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/transitions.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/portfolio.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/workforce.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "(?:\\b\\d{1,2}[./]\\d{1,2}\\b|\\b20\\d\\d[-–]\\d\\d[-–]\\d\\d\\b|\\bквартал\\w*|январ|феврал|март|апрел|\\bма[йя]\\b|июн|июл|август|сентябр|октябр|ноябр|декабр|ежеднев|еженед|ежемесяч|ежекварт|без срока|не назначен|просроч|срок не|открыт)",
+      "file_glob": "*.md",
+      "limit": "240"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/capacity.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/assets.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/audit.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/benefits.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/workplace.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/debt.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/recovery.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/strategy.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "бюджет|смет[ауые]|закупк|оценк[ауие].*стоим|цен[ауыеы]|финансир|\\b\\d{1,2}[./]\\d{1,2}[./](?:27|2027)\\b|\\bI квартал|январ|феврал|без срока",
+      "file_glob": "*.md",
+      "limit": "180"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "бюджет|смет[ауые]|закупк|оценк[ауие].*стоим|цен[ауыеы]|финансир|\\b\\d{1,2}[./]\\d{1,2}[./](?:27|2027)\\b|\\bI квартал|январ|феврал|без срока",
+      "file_glob": "*.md",
+      "offset": "180",
+      "limit": "180"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/enterprise.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "12-assurance/compliance.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/controls.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/intake.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/innovation.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/risks.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "оплачен|плат[её]ж|подписан|сч[её]т на|предоплат|график оплат|24\\s?000|30\\.06|февральск",
+      "file_glob": "*.md",
+      "limit": "80"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/engineering.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/drp.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/releases.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/team.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "(?i)(?:\\b\\d{1,2}[./]\\d{1,2}[./](?:27|2027)\\b|\\b2027\\b|феврале|январ[еьский]+|к июню|ежекварт|без срока|не назначен|срок не указан|просрочен)",
+      "file_glob": "*.md",
+      "limit": "120"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/operating-model.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/cloud.md"
+    }
+  ],
+  "missing": [],
+  "unread": [],
+  "citations": 18,
+  "failed_calls": 0
+}

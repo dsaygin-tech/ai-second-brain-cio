@@ -1,0 +1,184 @@
+{
+  "question": "Оцени достаточность текущего штата ИТ. Найди критические зависимости от отдельных сотрудников и предложи план развития команды.",
+  "model": null,
+  "seconds": 112.7,
+  "version": "0.4.0-rc2",
+  "sha256": "0d46b4a24027eb701b467d390e787b6cfce003aaf5604fc387d40c1fbf95c7b4",
+  "unchanged": true,
+  "exit": 0,
+  "calls": [
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "INDEX.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "RULES.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/mandate.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/decisions.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-finance/vendors.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/brief.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "path": "PLAYBOOKS.md",
+      "pattern": "^#+ .*"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/workforce.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/team.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-finance/budget.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "PLAYBOOKS.md",
+      "offset": "12",
+      "limit": "3"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "замещ|подмен|дежур|K-0[12]|V-03|перегруз|штат|чел\\.-ч",
+      "file_glob": "*.md",
+      "limit": "180"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "03-services/metrics.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/recovery.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/development.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/engineering.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/transitions.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/operating-model.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/sourcing.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/risks.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/audit.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "12-assurance/crisis.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/drp.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/availability.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/releases.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "[0-9]{1,2}\\.[0-9]{2}|2027|ежеднев|еженед|ежемесяч|без срока",
+      "file_glob": "*.md",
+      "limit": "100"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "оплачен|плат[её]ж|заместител|отпуск|график|урочн|22.01|31.01",
+      "file_glob": "*.md",
+      "limit": "100"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/portfolio.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/performance.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "03-services/desk.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "12-assurance/compliance.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/capacity.md"
+    }
+  ],
+  "missing": [],
+  "unread": [],
+  "citations": 20,
+  "failed_calls": 0
+}

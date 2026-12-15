@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Start Second Brain — проверка базы знаний (только стандартная библиотека Python 3.9+).
 
-  python3 brain_check.py inventory <папка>   # режим Б: файлы, дубли, похожие имена, цены
+  python3 brain_check.py init <новая папка>  # шаблоны без входного файла
+  python3 brain_check.py inventory <папка>   # режим Б: файлы, дубли, похожие имена
   python3 brain_check.py check <папка>       # после сборки: ссылки, карта, шапки, входной файл
 
-Скрипт ничего не меняет в папке, только читает. Код выхода check: 0 — ошибок нет, 1 — есть ошибки.
+inventory и check только читают файлы. init создаёт новую папку. Код выхода check: 0 — ошибок нет, 1 — есть ошибки.
 """
 import hashlib
 import re
@@ -17,16 +18,15 @@ TEXT_EXT = {".md", ".txt", ".markdown"}
 DOC_EXT = TEXT_EXT | {".pdf", ".docx", ".doc", ".xlsx", ".xls", ".csv", ".pptx", ".odt", ".rtf"}
 ENTRY_FILES = [".hermes.md", "HERMES.md", "AGENTS.override.md", "AGENTS.md", "agents.md", "CLAUDE.md", "claude.md"]
 SKIP_DIRS = {".git", ".obsidian", "node_modules", "__pycache__", ".trash"}
-SERVICE = {"INDEX.md", "RULES.md", "log.md", "README.md"}
+SERVICE = {"PLAYBOOKS.md", "INDEX.md", "RULES.md", "log.md", "README.md"}
 REQUIRED_FIELDS = ("status", "source", "confirmed_by", "checked")
 WIKI_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
-MONEY_RE = re.compile(r"\d[\d\s.,]*\s*(?:₽|руб|р\.|тыс|млн|k\b|к\b|\$|€|usd|eur)", re.I)
 START, END = "<!-- second-brain:start -->", "<!-- second-brain:end -->"
 
 
 def files_in(base):
     for p in sorted(base.rglob("*")):
-        if p.is_file() and not any(part in SKIP_DIRS for part in p.relative_to(base).parts):
+        if not p.is_symlink() and p.is_file() and not any(part in SKIP_DIRS for part in p.relative_to(base).parts):
             yield p
 
 
@@ -64,12 +64,6 @@ def inventory(base):
     similar = [v for k, v in by_stem.items() if k and len(v) > 1]
     print("\n## Похожие имена (возможные версии одного документа)")
     print("\n".join("- " + ", ".join(v) for v in similar) or "- нет")
-    print("\n## Строки с суммами/ценами (искать противоречия)")
-    for p in files:
-        if p.suffix.lower() in TEXT_EXT:
-            hits = [(i, l.strip()) for i, l in enumerate(read(p).splitlines(), 1) if MONEY_RE.search(l)]
-            for i, line in hits[:15]:
-                print(f"- {rel(base, p)}:{i}: {line[:160]}")
     return 0
 
 
@@ -97,6 +91,8 @@ def resolve(base, src, target, by_name):
     for cand in (base / t, base / (t + ".md"), src.parent / t, src.parent / (t + ".md")):
         if cand.is_file():
             return True
+    if "/" in t:
+        return False
     return len(by_name.get(Path(t).name.lower(), [])) == 1 or len(by_name.get((Path(t).name + ".md").lower(), [])) == 1
 
 
@@ -164,9 +160,11 @@ def check(base):
             if fm.get("status") == "устарел":
                 warnings.append(f"{r}: status=устарел вне archive/")
     blocks = []
+    seen_entries = set()
     for n in ENTRY_FILES:
         f = base / n
-        if f.is_file():
+        if f.is_file() and f.stat().st_ino not in seen_entries:
+            seen_entries.add(f.stat().st_ino)
             c = read(f).count(START)
             if c:
                 blocks.append((n, c))
@@ -188,11 +186,46 @@ def check(base):
     return 1 if errors else 0
 
 
+def initialize(base):
+    """Создать только новую базу. Входной файл подключается отдельным шагом."""
+    templates = Path(__file__).resolve().parents[1] / "templates"
+    index = read(templates / "INDEX.md")
+    document = read(templates / "document.md")
+    pages = {
+        "INDEX.md": index,
+        "RULES.md": read(templates / "RULES.md"),
+        "PLAYBOOKS.md": read(templates / "PLAYBOOKS.md"),
+        "log.md": "# Журнал обновлений\n",
+    }
+    service_count = len(pages)
+    route = re.compile(r"^- \[\[([a-z0-9-]+/[a-z0-9-]+)\|([^\]]+)\]\] — (.+)$", re.M)
+    for path, title, fields in route.findall(index):
+        pages[path + ".md"] = document.replace("{{title}}", title).replace("{{fields}}", fields)
+    if len(pages) == service_count or len(pages) - service_count != index.count("- [["):
+        raise ValueError("Проверьте формат и уникальность маршрутов templates/INDEX.md")
+    # Поля уже перенесены в документы. В карте оставляем навигацию.
+    pages["INDEX.md"] = route.sub(r"- [[\1|\2]]", index)
+    try:
+        base.mkdir(parents=True)
+    except FileExistsError:
+        print("Путь уже существует. Выберите новую папку.")
+        return 2
+    for name, body in pages.items():
+        dest = base / name
+        dest.parent.mkdir(exist_ok=True)
+        with dest.open("x", encoding="utf-8") as stream:
+            stream.write(body)
+    print(f"Создано файлов: {len(pages)}. Подключите templates/entry-block.md по SKILL.md.")
+    return 0
+
+
 def main(argv):
-    if len(argv) != 3 or argv[1] not in ("inventory", "check"):
+    if len(argv) != 3 or argv[1] not in ("inventory", "check", "init"):
         print(__doc__)
         return 2
     base = Path(argv[2]).expanduser().resolve()
+    if argv[1] == "init":
+        return initialize(base)
     if not base.is_dir():
         print(f"нет папки: {base}")
         return 2

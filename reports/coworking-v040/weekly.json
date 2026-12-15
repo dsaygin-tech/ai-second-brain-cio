@@ -1,0 +1,473 @@
+{
+  "question": "Собери повестку еженедельного совещания ИТ на ближайшие семь дней.",
+  "model": null,
+  "seconds": 227.5,
+  "version": "0.4.0-rc",
+  "sha256": "3a18e54d676e554d055d7b2a7d486a7ad8ee3cff7a101cdb710cff0422439d11",
+  "unchanged": true,
+  "exit": 0,
+  "calls": [
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "INDEX.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "RULES.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/mandate.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/decisions.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-finance/vendors.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/brief.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "path": ".",
+      "pattern": "Контроль поручений",
+      "file_glob": "PLAYBOOKS.md"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "path": ".",
+      "pattern": "(?:\\b(?:0?[1-9]|[12][0-9]|3[01])[./-]12\\b|\\b2026-12-\\d\\d\\b|декабр|еженед|ежеднев|рабочих дн)",
+      "file_glob": "*.md",
+      "limit": "180"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "path": ".",
+      "pattern": "(?i)(без срока|срок не|срок.*уточ|не назнач|не определ|просроч|открыт|ожида|не получ|не подтверж|не соглас|не утвержд|нет даты|перенес|перенос|повторная проверка)",
+      "file_glob": "*.md",
+      "limit": "160"
+    },
+    {
+      "tool": "search_files",
+      "ok": false,
+      "pattern": "(?:\\b(?:1[5-9]|2[0-2])[./-]12\\b(?!\\.2026\\s+—)|(?:1[5-9]|2[0-2]) декабря|2026-12-(?:1[6-9]|2[0-2])|(?:ежеднев|понедельник|еженед|[0-9]+ (?:рабочих )?часов после))",
+      "file_glob": "*.md",
+      "limit": "145"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "(?:\\b(?:0?[1-9]|1[0-4])[./-]12\\b|\\b\\d{1,2}[–—-]\\d{1,2}\\s*(?:декабр|\\.12)|\\b(?:дедлайн|до конца|после решения|в течение|на следующий))",
+      "file_glob": "*.md",
+      "limit": "110"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "PLAYBOOKS.md",
+      "offset": "6",
+      "limit": "8"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "(?:\\b(?:1[5-9]|2[0-2])[./-]12\\b|(?:1[5-9]|2[0-2]) декабря|2026-12-(?:1[6-9]|2[0-2])|(?:ежеднев|понедельник|еженед))",
+      "file_glob": "*.md",
+      "limit": "145"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "^\\s*(?:[^>#].*)?(?:\\b(?:1[6-9]|2[0-2])[./]12\\b|(?:1[6-9]|2[0-2]) декабря|\\b(?:ежеднев\\w*|еженед\\w*|понедельник\\w*)\\b)",
+      "file_glob": "*.md",
+      "limit": "120"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/recovery.md",
+      "offset": "14",
+      "limit": "16"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/investments.md",
+      "offset": "12",
+      "limit": "13"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-finance/budget.md",
+      "offset": "14",
+      "limit": "17"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/portfolio.md",
+      "offset": "12",
+      "limit": "15"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/workforce.md",
+      "offset": "14",
+      "limit": "11"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/stakeholders.md",
+      "offset": "14",
+      "limit": "8"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "07-governance/operating-model.md",
+      "offset": "14",
+      "limit": "9"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/audit.md",
+      "offset": "14",
+      "limit": "11"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/incidents.md",
+      "offset": "12",
+      "limit": "14"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/controls.md",
+      "offset": "14",
+      "limit": "14"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-security/risks.md",
+      "offset": "16",
+      "limit": "11"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "12-assurance/compliance.md",
+      "offset": "12",
+      "limit": "13"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "03-services/problems.md",
+      "offset": "12",
+      "limit": "15"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/releases.md",
+      "offset": "12",
+      "limit": "15"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "03-services/metrics.md",
+      "offset": "14",
+      "limit": "13"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "12-assurance/reliability.md",
+      "offset": "14",
+      "limit": "13"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/innovation.md",
+      "offset": "12",
+      "limit": "10"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "10-data/ai.md",
+      "offset": "14",
+      "limit": "9"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/sourcing.md",
+      "offset": "12",
+      "limit": "9"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/licenses.md",
+      "offset": "14",
+      "limit": "8"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/development.md",
+      "offset": "14",
+      "limit": "14"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/integrations.md",
+      "offset": "14",
+      "limit": "7"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/benefits.md",
+      "offset": "14",
+      "limit": "9"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/adoption.md",
+      "offset": "12",
+      "limit": "8"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "10-data/privacy.md",
+      "offset": "14",
+      "limit": "8"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/products.md",
+      "offset": "12",
+      "limit": "8"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/transitions.md",
+      "offset": "12",
+      "limit": "13"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/engineering.md",
+      "offset": "14",
+      "limit": "10"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/cloud.md",
+      "offset": "14",
+      "limit": "8"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/debt.md",
+      "offset": "12",
+      "limit": "11"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/systems.md",
+      "offset": "16",
+      "limit": "12"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "03-services/catalog.md",
+      "offset": "14",
+      "limit": "11"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "03-services/knowledge.md",
+      "offset": "12",
+      "limit": "9"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "08-resources/assets.md",
+      "offset": "14",
+      "limit": "9"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/workplace.md",
+      "offset": "18",
+      "limit": "6"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/capacity.md",
+      "offset": "16",
+      "limit": "10"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "10-data/governance.md",
+      "offset": "14",
+      "limit": "8"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "10-data/analytics.md",
+      "offset": "12",
+      "limit": "10"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/team.md",
+      "offset": "14",
+      "limit": "15"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "(?:\\b12/(?:1[5-9]|2[0-2])\\b|\\b(?:пн|вт|ср|чт|пт|сб|вс)\\b|\\b(?:до|к)\\s+(?:конца недели|выходных|пятницы|понедельника)|\\b15[./]12\\b.*(?:до |срок|провер|выпуск|назнач|действие)|\\b(?:срок|действие|следующ).*\\b15[./]12\\b)",
+      "file_glob": "*.md",
+      "limit": "50"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "(?i)(?:\\bдо\\s+(?:0?[1-9]|1[0-5])[./]12\\b|\\bк\\s+(?:0?[1-9]|1[0-5])[./]12\\b|без даты|без срока|не назнач|нет срока|отложен|не готов|не заверш|пока не|требуется заключение|сроки ведутся|перенес[её]н)",
+      "file_glob": "*.md",
+      "limit": "90"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/drp.md",
+      "offset": "14",
+      "limit": "14"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "12-assurance/continuity.md",
+      "offset": "12",
+      "limit": "15"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "12-assurance/crisis.md",
+      "offset": "12",
+      "limit": "12"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-operations/availability.md",
+      "offset": "23",
+      "limit": "7"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-delivery/adr.md",
+      "offset": "23",
+      "limit": "7"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "09-architecture/standards.md",
+      "offset": "19",
+      "limit": "7"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "03-services/desk.md",
+      "offset": "19",
+      "limit": "7"
+    },
+    {
+      "tool": "search_files",
+      "ok": true,
+      "pattern": "(?i)(?:\\b(?:до|к)\\s+\\d{1,2}[./-](?:0[1-9]|1[01])\\b|\\b(?:срок|контроль|проверка|приёмка)\\s+\\d{1,2}[./-](?:0[1-9]|1[01])\\b|\\bдекабр\\w*\\s+(?:1[5-9]|2[0-2])\\b|\\b1[5-9]–2[0-2]\\b|на этой неделе|на следующей неделе)",
+      "file_glob": "*.md",
+      "limit": "80"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": ".",
+      "limit": "80"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "11-change/processes.md",
+      "offset": "16",
+      "limit": "12"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-management/intake.md",
+      "offset": "20",
+      "limit": "11"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "12-assurance/sustainability.md",
+      "offset": "12",
+      "limit": "9"
+    }
+  ],
+  "missing": [],
+  "unread": [],
+  "citations": 38,
+  "failed_calls": 1
+}
