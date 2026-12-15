@@ -7,19 +7,23 @@ import shutil
 import sys
 import tempfile
 
+import agents
 import brain_check
 from migrations import plan
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "start-second-brain"
+NAME = brain_check.SKILL
 
 
-def backup(source, folder):
+def backup(source, folder, skill=NAME):
     if folder.resolve().is_relative_to(source.resolve()):
         raise ValueError("Каталог копий внутри исходной папки")
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
-    snapshot = Path(tempfile.mkdtemp(prefix=NAME + "-", dir=folder)) / source.name
-    shutil.copytree(source, snapshot, symlinks=True)
+    snapshot = Path(tempfile.mkdtemp(prefix=skill + "-", dir=folder)) / source.name
+    with tempfile.TemporaryDirectory(dir=snapshot.parent) as tmp:
+        staged = Path(tmp) / "copy"
+        shutil.copytree(source, staged, symlinks=True)
+        staged.rename(snapshot)
     print("Резервная копия:", snapshot, flush=True)
     return snapshot
 
@@ -29,13 +33,13 @@ def deploy(home, update):
     targets = [skills / NAME, skills / "note-taking" / NAME]
     existing = [p for p in targets if p.exists() or p.is_symlink()]
     if len(existing) > 1:
-        raise ValueError("Две установки start-second-brain. Оставьте одну в skills.")
+        raise ValueError("Две установки second-brain-cio. Оставьте одну в skills.")
     dest = existing[0] if existing else targets[1]
     if dest.is_symlink() or dest.parent.is_symlink() or skills.is_symlink():
         raise ValueError("Путь установки содержит символическую ссылку")
     if existing:
         if not (dest / "SKILL.md").is_file() or not re.search(
-            r"^name: start-second-brain\s*$", (dest / "SKILL.md").read_text(encoding="utf8"), re.M
+            rf"^name: {re.escape(NAME)}\s*$", (dest / "SKILL.md").read_text(encoding="utf8"), re.M
         ):
             raise ValueError(f"Неизвестный каталог: {dest}")
         if not update:
@@ -105,20 +109,31 @@ def migrate(base, apply):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["install", "update"])
-    parser.add_argument("--migrate", type=Path, metavar="BASE", help="Предпросмотр миграции базы")
-    parser.add_argument("--apply", action="store_true", help="Записать изменения базы")
+    parser = argparse.ArgumentParser(prog=os.getenv("BRAIN_COMMAND"), allow_abbrev=False)
+    parser.add_argument("--agent", help="профиль Hermes или default")
+    parser.add_argument("action", choices=["install", "update"], help=argparse.SUPPRESS)
+    parser.set_defaults(migrate=None, apply=False)
+    if sys.argv[1:2] == ["update"]:
+        parser.add_argument("--migrate", type=Path, metavar="BASE", help="Предпросмотр миграции базы")
+        parser.add_argument("--apply", action="store_true", help="Записать изменения базы")
     args = parser.parse_args()
     if args.migrate:
         if args.action != "update":
             parser.error("Для миграции используйте update.sh")
-        migrate(args.migrate.expanduser().resolve(), args.apply)
+        base = args.migrate.expanduser().resolve()
+        owner = agents.owner(base)
+        if owner:
+            if args.agent != owner or agents.package(owner, NAME).resolve() != ROOT:
+                parser.error("Для привязанного проекта используйте brain.sh migrate из репозитория")
+        elif args.agent:
+            parser.error("Сначала выполните brain.sh bind")
+        migrate(base, args.apply)
     elif args.apply:
         parser.error("--apply требует --migrate BASE")
     else:
         home = Path(os.environ.get("HERMES_HOME") or Path.home() / ".hermes")
-        deploy(home.expanduser().resolve(), args.action == "update")
+        deploy(agents.profile(args.agent) if args.agent is not None else home.expanduser().resolve(),
+               args.action == "update")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 from datetime import date
 import re
 
-from brain_check import START, END
+from brain_check import START, END, OLD_START, OLD_END, IDENTITY, SKILL
 
 
 def read(path):
@@ -52,17 +52,29 @@ def to_040(base, entry, templates, changes):
                     ", ".join(missing) + "\n")
 
     text = read(entry)
-    before, _, rest = text.partition(START)
-    block, end, after = rest.partition(END)
+    start, stop = (OLD_START, OLD_END) if OLD_START in text else (START, END)
+    before, _, rest = text.partition(start)
+    block, end, after = rest.partition(stop)
     if not end:
         raise ValueError("Неверный порядок маркеров входного блока")
     if "PLAYBOOKS.md" not in block:
         addition = "Для анализа не меняй базу. Примени нужный раздел PLAYBOOKS.md при наличии. " \
                    "Проверь источники, сроки и бюджет по RULES.md.\n"
-        propose(entry, before + START + block + "\n" + addition + END + after)
+        propose(entry, before + start + block + "\n" + addition + stop + after)
 
 
-STEPS = [("0.4.0", to_040)]
+def to_041(base, entry, templates, changes):
+    index = base / "INDEX.md"
+    content = changes.get(index, read(index))
+    if IDENTITY not in content:
+        changes[index] = IDENTITY + "\n" + content
+    text = changes.get(entry, read(entry))
+    if OLD_START in text:
+        intro = f"{START}\nДля этого проекта используй навык {SKILL}."
+        changes[entry] = text.replace(OLD_START, intro).replace(OLD_END, END)
+
+
+STEPS = [("0.4.0", to_040), ("0.4.1", to_041)]
 
 
 def plan(base, entry, templates):
@@ -70,11 +82,13 @@ def plan(base, entry, templates):
     log = base / "log.md"
     journal = read(log)
     for version, step in STEPS:
-        marker = f"<!-- second-brain:migration:{version} -->"
-        if marker in journal:
+        marker = f"<!-- {SKILL}:migration:{version} -->"
+        if marker in journal or (version == "0.4.0" and "<!-- second-brain:migration:0.4.0 -->" in journal):
             continue
+        previous = changes.copy()
         step(base, entry, templates, changes)
-        files = ", ".join(str(p.relative_to(base)) for p in changes if p != log)
+        files = ", ".join(str(p.relative_to(base)) for p, text in changes.items()
+                          if previous.get(p) != text)
         if files:
             journal += f"\n{date.today()} — миграция CIO {version}. Изменены {files}. {marker}\n"
             changes[log] = journal

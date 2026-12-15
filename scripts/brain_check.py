@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start Second Brain — проверка базы знаний (только стандартная библиотека Python 3.9+).
+"""second-brain-cio — проверка базы знаний (только стандартная библиотека Python 3.9+).
 
   python3 brain_check.py init <новая папка>  # шаблоны без входного файла
   python3 brain_check.py inventory <папка>   # режим Б: файлы, дубли, похожие имена
@@ -21,7 +21,10 @@ SKIP_DIRS = {".git", ".obsidian", "node_modules", "__pycache__", ".trash"}
 SERVICE = {"PLAYBOOKS.md", "INDEX.md", "RULES.md", "log.md", "README.md"}
 REQUIRED_FIELDS = ("status", "source", "confirmed_by", "checked")
 WIKI_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
-START, END = "<!-- second-brain:start -->", "<!-- second-brain:end -->"
+SKILL = "second-brain-cio"
+IDENTITY = f"<!-- second-brain:skill={SKILL} -->"
+START, END = f"<!-- {SKILL}:start -->", f"<!-- {SKILL}:end -->"
+OLD_START, OLD_END = "<!-- second-brain:start -->", "<!-- second-brain:end -->"
 
 
 def files_in(base):
@@ -129,6 +132,14 @@ def check(base):
     for n in ("RULES.md", "log.md"):
         if not (base / n).is_file():
             errors.append(f"нет {n}")
+    if index.is_file():
+        tags = [s.strip() for s in read(index).splitlines() if s.strip().startswith("<!-- second-brain:skill=")]
+        if tags and tags != [IDENTITY]:
+            errors.append("Чужая или неоднозначная метка навыка в INDEX.md")
+        if not tags and not all((base / name).is_file() for name in (
+            "07-governance/mandate.md", "02-finance/budget.md", "08-resources/investments.md"
+        )):
+            errors.append("Не удалось определить базу CIO")
     linked_from_index = set()
     if index.is_file():
         for t in WIKI_RE.findall(strip_code(read(index))):
@@ -165,18 +176,22 @@ def check(base):
         f = base / n
         if f.is_file() and f.stat().st_ino not in seen_entries:
             seen_entries.add(f.stat().st_ino)
-            c = read(f).count(START)
+            text = read(f)
+            markers = re.findall(r"<!-- second-brain[^>]*?:(?:start|end) -->", text)
+            if markers and markers not in ([START, END], [OLD_START, OLD_END]):
+                errors.append(f"{n}: чужие, повторные или некорректные маркеры Second Brain")
+            c = text.count(START) + text.count(OLD_START)
             if c:
                 blocks.append((n, c))
             if c > 1:
                 errors.append(f"{n}: блок second-brain повторяется {c} раз")
-            if c != read(f).count(END):
+            if c != text.count(END) + text.count(OLD_END):
                 errors.append(f"{n}: не совпадает число маркеров начала и конца блока")
     entry = hermes_entry(base)
     print(f"# Проверка: {base}\nMarkdown-файлов: {len(md)}")
     print(f"Hermes, запущенный в этой папке, загрузит: {entry.name if entry else 'ничего (входного файла нет)'}")
     print("Блоки second-brain: " + (", ".join(f"{n}×{c}" for n, c in blocks) or "нет"))
-    if entry is None or read(entry).count(START) == 0:
+    if entry is None or not any(m in read(entry) for m in (START, OLD_START)):
         errors.append("входной файл, который загрузит Hermes, не содержит блок second-brain")
     for w in warnings:
         print("ПРЕДУПРЕЖДЕНИЕ:", w)

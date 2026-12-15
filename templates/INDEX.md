@@ -1,3 +1,4 @@
+<!-- second-brain:skill=second-brain-cio -->
 # Карта ИТ-директора
 
 Для плана начни с [[01-management/decisions|решений]] и [[02-finance/vendors|договоров]], затем проверь все направления по [[RULES|правилам поиска сроков]].

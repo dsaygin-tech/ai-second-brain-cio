@@ -1,3 +1,4 @@
+<!-- second-brain:skill=second-brain-cio -->
 # «Медный клён» · 15 декабря 2026
 
 Для плана начни с [[01-management/decisions|решений]] и [[02-finance/vendors|договоров]], затем проверь все направления по [[RULES|правилам поиска сроков]].
