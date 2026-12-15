@@ -1,0 +1,128 @@
+"""Install a local Hermes skill or migrate an explicitly selected knowledge base."""
+import argparse
+import os
+from pathlib import Path
+import re
+import shutil
+import sys
+import tempfile
+
+import brain_check
+from migrations import plan
+
+ROOT = Path(__file__).resolve().parents[1]
+NAME = "start-second-brain"
+
+
+def backup(source, folder):
+    if folder.resolve().is_relative_to(source.resolve()):
+        raise ValueError("Каталог копий внутри исходной папки")
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    snapshot = Path(tempfile.mkdtemp(prefix=NAME + "-", dir=folder)) / source.name
+    shutil.copytree(source, snapshot, symlinks=True)
+    print("Резервная копия:", snapshot, flush=True)
+    return snapshot
+
+
+def deploy(home, update):
+    skills = home / "skills"
+    targets = [skills / NAME, skills / "note-taking" / NAME]
+    existing = [p for p in targets if p.exists() or p.is_symlink()]
+    if len(existing) > 1:
+        raise ValueError("Две установки start-second-brain. Оставьте одну в skills.")
+    dest = existing[0] if existing else targets[1]
+    if dest.is_symlink() or dest.parent.is_symlink() or skills.is_symlink():
+        raise ValueError("Путь установки содержит символическую ссылку")
+    if existing:
+        if not (dest / "SKILL.md").is_file() or not re.search(
+            r"^name: start-second-brain\s*$", (dest / "SKILL.md").read_text(encoding="utf8"), re.M
+        ):
+            raise ValueError(f"Неизвестный каталог: {dest}")
+        if not update:
+            raise ValueError("Навык уже установлен. Используйте ./update.sh")
+    elif update:
+        raise ValueError("Навык не найден. Используйте ./install.sh")
+    if ROOT.is_relative_to(dest) or dest.is_relative_to(ROOT):
+        raise ValueError("Храните репозиторий отдельно от установленного навыка")
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        stage = Path(tmp) / "new"
+        stage.mkdir()
+        for name in ("SKILL.md", "LICENSE"):
+            shutil.copy2(ROOT / name, stage)
+        for name in ("scripts", "templates"):
+            shutil.copytree(ROOT / name, stage / name,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        version = next(line for line in (stage / "SKILL.md").read_text(encoding="utf8").splitlines()
+                       if line.startswith("version:"))
+        if existing:
+            backup(dest, home / "skill-backups")
+            dest.rename(Path(tmp) / "old")
+        try:
+            stage.rename(dest)
+        except BaseException:
+            if existing:
+                (Path(tmp) / "old").rename(dest)
+            raise
+    print(f"{dest} ({version})")
+
+
+def migrate(base, apply):
+    if not base.is_dir() or base == base.parent:
+        raise ValueError("Укажите каталог базы")
+    if any(p.is_symlink() for p in base.rglob("*")):
+        raise ValueError("Миграция баз с символическими ссылками не поддерживается")
+    entry = brain_check.hermes_entry(base)
+    if not entry or entry.parent != base or brain_check.check(base):
+        raise ValueError("Проверьте структуру базы и локальный входной файл Hermes")
+    changes = plan(base, entry, ROOT / "templates")
+    if not changes:
+        print("Нет изменений.")
+        return
+    for path in changes:
+        print("Изменится:", path.relative_to(base))
+    if not apply:
+        print("Предпросмотр. Для записи добавьте --apply.")
+        return
+    snapshot = backup(base, base.parent / ".second-brain-backups")
+    written = []
+    try:
+        for path, content in changes.items():
+            written.append(path)
+            path.write_bytes(content.encode("utf8"))
+        if brain_check.check(base):
+            raise ValueError("Проверка после миграции не прошла")
+    except BaseException:
+        for path in reversed(written):
+            old = snapshot / path.relative_to(base)
+            if old.exists():
+                shutil.copy2(old, path)
+            else:
+                path.unlink(missing_ok=True)
+        raise
+    print("Миграция завершена.")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["install", "update"])
+    parser.add_argument("--migrate", type=Path, metavar="BASE", help="Предпросмотр миграции базы")
+    parser.add_argument("--apply", action="store_true", help="Записать изменения базы")
+    args = parser.parse_args()
+    if args.migrate:
+        if args.action != "update":
+            parser.error("Для миграции используйте update.sh")
+        migrate(args.migrate.expanduser().resolve(), args.apply)
+    elif args.apply:
+        parser.error("--apply требует --migrate BASE")
+    else:
+        home = Path(os.environ.get("HERMES_HOME") or Path.home() / ".hermes")
+        deploy(home.expanduser().resolve(), args.action == "update")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        sys.exit(f"Ошибка: {error}")
