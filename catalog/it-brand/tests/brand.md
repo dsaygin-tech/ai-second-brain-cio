@@ -20,7 +20,7 @@
 Из корня репозитория запустите команду с новым каталогом. Профиль должен иметь установленный IT-brand и доступный `humanizer`. Для проверки другой версии сначала сверьте название редактора и инструменты с профилем. Сценарий привязки предполагает, что владельцем заранее согласовано тестовое подключение этого редактора.
 
 ```bash
-python3 -Bu catalog/it-brand/scripts/brand_evaluation.py catalog/it-brand/reports/brand-repeat --profile second-brain
+python3 -Bu catalog/it-brand/scripts/brand_evaluation.py catalog/it-brand/reports/brand-repeat --profile second-brain --suite original
 python3 -B catalog/it-brand/scripts/check_brand.py catalog/it-brand/reports/brand-repeat
 ```
 

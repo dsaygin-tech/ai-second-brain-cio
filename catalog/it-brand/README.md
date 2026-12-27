@@ -17,7 +17,7 @@
 
 > Используй second-brain-it-brand. Проведи первое интервью по моей ИТ-практике. Хочу понять, какую услугу продвигать в ближайшие 90 дней и сколько проектов смогу взять с учётом найма. Задавай по одному вопросу.
 
-Для обновления навыка используйте `./update.sh --context it-brand --agent second-brain`. Данные проекта остаются на месте. Проверка выполняется командой `./brain.sh check it-brand/practice`. Версия 0.5.0 уточняет формулировки для двух аудиторий, измерение целевых обращений, проверку прав на отдельных страницах и порядок подключения редактора. Для баз 0.1.0 также применяются проверки 0.2.0. Для существующего проекта сначала просмотрите изменения, затем при необходимости примените их.
+Для обновления навыка используйте `./update.sh --context it-brand --agent second-brain`. Проверка выполняется командой `./brain.sh check it-brand/practice`. В 0.6.0 миграция добавляет разделы о смысле заголовка, метках и проверке опыта в RULES.md и PLAYBOOKS.md. Для действующего проекта сначала просмотрите изменения, затем при необходимости примените их.
 
 ```bash
 ./brain.sh migrate it-brand/practice
@@ -121,4 +121,21 @@ python3 -B catalog/it-brand/scripts/check_claims.py catalog/it-brand/reports/202
 
 ```bash
 python3 -B catalog/it-brand/scripts/check_brand.py catalog/it-brand/reports/2026-12-27-brand-v050 --strict
+```
+
+## Версия 0.6.0
+
+[Отчёт и сравнение с 0.5.0 по 33 сценариям](reports/2026-12-27-acceptance-v060/README.md) · [Новые испытания](tests/brand_extra.md) · [Контроль бизнеса](reports/2026-12-27-business-v060/README.md)
+
+Согласуйте запись SRC1 в карте сайта и укажите ссылку на неё в профиле. Укажите источник перехода, канал, кампанию, три адреса, целевое событие и правило учёта. В учебной практике [«Сигнал»](examples/signal/03-marketing/site.md) есть пример для инженерного сообщества. В своей практике выберите собственные значения.
+
+Перед передачей редактору согласуйте одну обезличенную строку. После редактирования сверьте должность, задачу, объект, условия и лимит знаков. Для отклика сначала проверьте даты и обязательные требования по текущей вакансии.
+
+Для полного повтора используйте два новых каталога. Стенд бренда создаёт 66 сессий, бизнес-серия добавляет 45. Команды проверок читают сохранённые результаты локально.
+
+```bash
+python3 -Bu catalog/it-brand/scripts/brand_evaluation.py catalog/it-brand/reports/brand-full --suite all --profile second-brain
+python3 -Bu catalog/it-brand/scripts/evaluate.py --profile second-brain --repeat 3 --jobs 4 catalog/it-brand/reports/business-full
+python3 -B catalog/it-brand/scripts/check_brand.py catalog/it-brand/reports/2026-12-27-acceptance-v060 --strict
+python3 -B catalog/it-brand/scripts/check_extra.py catalog/it-brand/reports/2026-12-27-acceptance-v060 --canonical
 ```

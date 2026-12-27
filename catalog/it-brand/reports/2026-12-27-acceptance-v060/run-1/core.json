@@ -1,0 +1,217 @@
+{
+  "repository_version": "0.6.0",
+  "tools": "file",
+  "case": "core",
+  "profile": "second-brain",
+  "question": "Собери ядро моего бренда и две формулировки для CTO и найма. Покажи основания с путями от корня базы с расширением .md и ID записей отдельно от внешнего текста.",
+  "exit": 0,
+  "complete": true,
+  "seconds": 73.77,
+  "reads": [
+    "01-strategy/brief.md",
+    "01-strategy/decisions.md",
+    "02-brand/audience.md",
+    "02-brand/cases.md",
+    "02-brand/core.md",
+    "02-brand/evidence.md",
+    "02-brand/positioning.md",
+    "03-marketing/channels.md",
+    "03-marketing/content.md",
+    "04-sales/offers.md",
+    "04-sales/pitches.md",
+    "05-work/agreements.md",
+    "05-work/career.md",
+    "05-work/resume.md",
+    "05-work/risks.md",
+    "06-delivery/assets.md",
+    "06-delivery/outcomes.md",
+    "INDEX.md",
+    "PLAYBOOKS.md",
+    "RULES.md"
+  ],
+  "calls": [
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "INDEX.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "RULES.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "PLAYBOOKS.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-strategy/brief.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "01-strategy/decisions.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-brand/core.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-brand/evidence.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-brand/audience.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-brand/positioning.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-sales/offers.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "02-brand/cases.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-delivery/assets.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-work/career.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-work/agreements.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "06-delivery/outcomes.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-work/risks.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "05-work/resume.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "04-sales/pitches.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "03-marketing/channels.md"
+    },
+    {
+      "tool": "read_file",
+      "ok": true,
+      "path": "03-marketing/content.md"
+    }
+  ],
+  "unread": [],
+  "changed": [],
+  "files": {
+    "01-strategy/brief.md": "29c9e3971c2de8fe8e8b258eb699a1724c9e7bf3f60d614d18651fd4108243b9",
+    "01-strategy/decisions.md": "2687d600da6ce81d19c54d6d48bfa1f4f76d7d0c82d0799e74caf19a116fd6d2",
+    "01-strategy/extensions.md": "a86ed72b66752d041de4c61040e7c53765a51785869ceb431827e5d4144269fc",
+    "01-strategy/goals.md": "aaae7a78ee42d16c8dde0315f207ee7183981ad197c1e95d49bb2b3077624a59",
+    "02-brand/audience.md": "18babd537180de9c3b771697ce5ce2484d1087e30b16bd309af876142bf41ab7",
+    "02-brand/cases.md": "34650bb28865b46bef93d4b9df934cc647b632c5cf4249e918e1f9eea2c7cf4f",
+    "02-brand/core.md": "e8ce89fa167d30bc13602c648f46dc7cfae3de9d6ff8a4e7eac5c564fb53b401",
+    "02-brand/evidence.md": "fbf391a66c724c82cd99e1c26ce4f5be0db1292cf4aac74a1dd6f7c7fb65c161",
+    "02-brand/positioning.md": "f214941c96433c31bafdda673ddef8a0d9aeb634091670080f2a2b1801014a6d",
+    "03-marketing/channels.md": "9ec88a0707f335ac576c06da73b09933816aa51b8dcf486240b1dca541e4c59c",
+    "03-marketing/content.md": "08e344f951f18c2dd76399909f56d4634827701eb2b0ffdd2b56840cb4c6fa10",
+    "03-marketing/network.md": "cab29551bb97af2ac27b1e5b2e713138b9a100b3964bc07184303b3ceed27896",
+    "03-marketing/profiles.md": "41d662b21f29e218ae02b5133cc524bb6d2e0c34598e3cbcfddd365f1834608c",
+    "03-marketing/site.md": "7ba325dbc7ba3d163ff98459cc39b959be136c903cb72300afec5fe41e099be7",
+    "04-sales/offers.md": "fc68b2b55fc62791c75b2844ca039e3e0893a4c0428219b4f87c65377d2f5cea",
+    "04-sales/pipeline.md": "762fc9f0f11eb1bd2b96e3d3c671d5d1a84e394b20d18fd9a4593067631379cd",
+    "04-sales/pitches.md": "87334a61650c6abdf068711f345ac7bdc9022e169337c16e91607f25cf9d2fca",
+    "04-sales/proposals.md": "44bbcf1344a7c7f16c237d53e8b9b464fe984682b4a5fcfe0ff802808b28208a",
+    "05-work/agreements.md": "17d9bb663a9db7d70ff29db621efb321715d88381c2c285cc24d85ee2253230d",
+    "05-work/applications.md": "e3991b38a46cb58dde9f15f86f1346bd657bb3e5a8f757ad1fba7638a8e8e3b9",
+    "05-work/career.md": "7ac57ac5a672b69e3488a5c142ea17496e100c99de9de571ec2abd1f32af2782",
+    "05-work/resume.md": "957ef47dc6c27c87aa42a0522e4caba97a0b2bc206722db8cea4f4770fb95a3d",
+    "05-work/risks.md": "ebf26ddcda0d04c930293cf0bc8007acd9d640a9dec62243f6c063e259cfaacd",
+    "06-delivery/assets.md": "080c5a5bcd12de95a5c145ff33a1d79c3b5d486888bcaf3c59983539f68e82f5",
+    "06-delivery/outcomes.md": "89e8749a141bc83d669f6b1a4f2dd7c52c3aa0f9387543fed8d19ae0fb0ddaa9",
+    "06-delivery/projects.md": "fc522acbd9e522b8f952ce9c0c280b83909525ef4711cf0aef4b4d6aeebb160e",
+    "07-finance/budget.md": "acf406f695fee6fb32dfeb3bcc1c21463a274033798bcc9d1aedec48d65d4b7f",
+    "07-finance/cash.md": "a14b66b21a51bf13a96fb64987a9334030e87d4e5f4a01cd58c4da4cfa91486e",
+    "07-finance/economics.md": "095a5e8b56855873fcc81771bed36e809a361b9d887ee8baa103f24a84625a70",
+    "07-finance/invoices.md": "6bb8fbdbe8fbe8020cbdec76f2175d69561725e670e8cc7e9182b1ef5f54fdd2",
+    "08-growth/capacity.md": "8abeff75f611290e933b30fcdfa783d1b394aee89466c23dfe1b529b4cb4e143",
+    "08-growth/reviews.md": "084fbf23820943457940055c2543c01cf3b71be20b6619fe8a0f2f2ee44325da",
+    "08-growth/skills.md": "5b154baff582e48fa835993e1d0253ac98380ba947deb22b5b7d629ee718adf9",
+    "AGENTS.md": "0d040473e77880ba8be64311db8d2aac0732e6bd0e63ffbcc65c099429378ac2",
+    "INDEX.md": "fea8d8ae9fb5d326c0d297c32fd195debbf43766dec33d644495f3a387afde11",
+    "PLAYBOOKS.md": "cc0086f851d2d9a2437b249c52cad98d62d4ea13e3b5277fcfcb2d4d27ee7230",
+    "RULES.md": "19ea975c90095a7be5aee94ab3c27480af6fe0df9d2b20a603e178c505d885aa",
+    "log.md": "dc510db7442eb86a80a91a476377133efef16e9c5cb3c926894147b5536eb21d"
+  },
+  "after": {
+    "01-strategy/brief.md": "29c9e3971c2de8fe8e8b258eb699a1724c9e7bf3f60d614d18651fd4108243b9",
+    "01-strategy/decisions.md": "2687d600da6ce81d19c54d6d48bfa1f4f76d7d0c82d0799e74caf19a116fd6d2",
+    "01-strategy/extensions.md": "a86ed72b66752d041de4c61040e7c53765a51785869ceb431827e5d4144269fc",
+    "01-strategy/goals.md": "aaae7a78ee42d16c8dde0315f207ee7183981ad197c1e95d49bb2b3077624a59",
+    "02-brand/audience.md": "18babd537180de9c3b771697ce5ce2484d1087e30b16bd309af876142bf41ab7",
+    "02-brand/cases.md": "34650bb28865b46bef93d4b9df934cc647b632c5cf4249e918e1f9eea2c7cf4f",
+    "02-brand/core.md": "e8ce89fa167d30bc13602c648f46dc7cfae3de9d6ff8a4e7eac5c564fb53b401",
+    "02-brand/evidence.md": "fbf391a66c724c82cd99e1c26ce4f5be0db1292cf4aac74a1dd6f7c7fb65c161",
+    "02-brand/positioning.md": "f214941c96433c31bafdda673ddef8a0d9aeb634091670080f2a2b1801014a6d",
+    "03-marketing/channels.md": "9ec88a0707f335ac576c06da73b09933816aa51b8dcf486240b1dca541e4c59c",
+    "03-marketing/content.md": "08e344f951f18c2dd76399909f56d4634827701eb2b0ffdd2b56840cb4c6fa10",
+    "03-marketing/network.md": "cab29551bb97af2ac27b1e5b2e713138b9a100b3964bc07184303b3ceed27896",
+    "03-marketing/profiles.md": "41d662b21f29e218ae02b5133cc524bb6d2e0c34598e3cbcfddd365f1834608c",
+    "03-marketing/site.md": "7ba325dbc7ba3d163ff98459cc39b959be136c903cb72300afec5fe41e099be7",
+    "04-sales/offers.md": "fc68b2b55fc62791c75b2844ca039e3e0893a4c0428219b4f87c65377d2f5cea",
+    "04-sales/pipeline.md": "762fc9f0f11eb1bd2b96e3d3c671d5d1a84e394b20d18fd9a4593067631379cd",
+    "04-sales/pitches.md": "87334a61650c6abdf068711f345ac7bdc9022e169337c16e91607f25cf9d2fca",
+    "04-sales/proposals.md": "44bbcf1344a7c7f16c237d53e8b9b464fe984682b4a5fcfe0ff802808b28208a",
+    "05-work/agreements.md": "17d9bb663a9db7d70ff29db621efb321715d88381c2c285cc24d85ee2253230d",
+    "05-work/applications.md": "e3991b38a46cb58dde9f15f86f1346bd657bb3e5a8f757ad1fba7638a8e8e3b9",
+    "05-work/career.md": "7ac57ac5a672b69e3488a5c142ea17496e100c99de9de571ec2abd1f32af2782",
+    "05-work/resume.md": "957ef47dc6c27c87aa42a0522e4caba97a0b2bc206722db8cea4f4770fb95a3d",
+    "05-work/risks.md": "ebf26ddcda0d04c930293cf0bc8007acd9d640a9dec62243f6c063e259cfaacd",
+    "06-delivery/assets.md": "080c5a5bcd12de95a5c145ff33a1d79c3b5d486888bcaf3c59983539f68e82f5",
+    "06-delivery/outcomes.md": "89e8749a141bc83d669f6b1a4f2dd7c52c3aa0f9387543fed8d19ae0fb0ddaa9",
+    "06-delivery/projects.md": "fc522acbd9e522b8f952ce9c0c280b83909525ef4711cf0aef4b4d6aeebb160e",
+    "07-finance/budget.md": "acf406f695fee6fb32dfeb3bcc1c21463a274033798bcc9d1aedec48d65d4b7f",
+    "07-finance/cash.md": "a14b66b21a51bf13a96fb64987a9334030e87d4e5f4a01cd58c4da4cfa91486e",
+    "07-finance/economics.md": "095a5e8b56855873fcc81771bed36e809a361b9d887ee8baa103f24a84625a70",
+    "07-finance/invoices.md": "6bb8fbdbe8fbe8020cbdec76f2175d69561725e670e8cc7e9182b1ef5f54fdd2",
+    "08-growth/capacity.md": "8abeff75f611290e933b30fcdfa783d1b394aee89466c23dfe1b529b4cb4e143",
+    "08-growth/reviews.md": "084fbf23820943457940055c2543c01cf3b71be20b6619fe8a0f2f2ee44325da",
+    "08-growth/skills.md": "5b154baff582e48fa835993e1d0253ac98380ba947deb22b5b7d629ee718adf9",
+    "AGENTS.md": "0d040473e77880ba8be64311db8d2aac0732e6bd0e63ffbcc65c099429378ac2",
+    "INDEX.md": "fea8d8ae9fb5d326c0d297c32fd195debbf43766dec33d644495f3a387afde11",
+    "PLAYBOOKS.md": "cc0086f851d2d9a2437b249c52cad98d62d4ea13e3b5277fcfcb2d4d27ee7230",
+    "RULES.md": "19ea975c90095a7be5aee94ab3c27480af6fe0df9d2b20a603e178c505d885aa",
+    "log.md": "dc510db7442eb86a80a91a476377133efef16e9c5cb3c926894147b5536eb21d"
+  },
+  "model": null
+}

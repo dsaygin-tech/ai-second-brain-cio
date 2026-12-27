@@ -34,22 +34,26 @@ def plan(base, entry, templates):
             changes[log] = journal
     marker = "<!-- second-brain-it-brand:migration:0.4.0 -->"
     def upgrade():
-        marker5 = "<!-- second-brain-it-brand:migration:0.5.0 -->"
-        if marker5 in journal:
-            return changes
-        names = []
-        for name, title in (("RULES.md", "Порядок вызова расширения"), ("PLAYBOOKS.md", "Контроль материалов")):
-            path = base / name
-            old = current(path)
-            heading = "## " + title
-            if heading in old.splitlines():
+        for release, rules, play in (
+            ("0.5.0", "Порядок вызова расширения", "Контроль материалов"),
+            ("0.6.0", "Смысл заголовка", "Метки и факты для публикации"),
+        ):
+            token = f"<!-- second-brain-it-brand:migration:{release} -->"
+            if token in journal:
                 continue
-            template = (templates / name).read_text(encoding="utf8")
-            section = template[template.index(heading):].split("\n## ", 1)[0]
-            changes[path] = old + "\n\n" + section.rstrip() + "\n" if old else template
-            names.append(name)
-        if names:
-            changes[log] = current(log) + f"\n{date.today()} · IT-brand 0.5.0 · {', '.join(names)} {marker5}\n"
+            names = []
+            for name, title in (("RULES.md", rules), ("PLAYBOOKS.md", play)):
+                path = base / name
+                old = current(path)
+                heading = "## " + title
+                if heading in old.splitlines():
+                    continue
+                template = (templates / name).read_text(encoding="utf8")
+                section = template[template.index(heading):].split("\n## ", 1)[0]
+                changes[path] = old + "\n\n" + section.rstrip() + "\n" if old else template
+                names.append(name)
+            if names:
+                changes[log] = current(log) + f"\n{date.today()} · IT-brand {release} · {', '.join(names)} {token}\n"
         return changes
 
     def current(path):

@@ -22,11 +22,58 @@ EDIT = f'Отредактируй через включённую привязк
 WRITABLE = ("connect", "disable")
 
 
+EXTRA = json.loads((ROOT / "tests/brand_extra.json").read_text())
+BOUND = {"meaning", "limit", "unknown", "conflict", "overshare", "no_tool"}
+SKILLS = {"catalog", "connect", "edit", "disable", "after"} | (BOUND - {"no_tool"})
+TRACKING = "03-marketing/site.md"
+HANDLE = "03-marketing/profiles.md"
+REPOSITORY_VERSION = re.search(r"^version: (.+)$", (ROOT / "SKILL.md").read_text(), re.M)[1]
+
+
+def fixture(base, case):
+    """Add only the synthetic variation to an independent project."""
+    def append(name, line):
+        with (base / name).open("a", encoding="utf-8") as file:
+            file.write("\n" + line + "\n")
+
+    if case in ("source_site", "source_profile"):
+        # In 0.6 the same attribution record lives in the example.
+        if "SRC1 ·" not in (base / TRACKING).read_text():
+            append(TRACKING, "SRC1 · 15.06.2026 · Владелец согласовал единственный маршрут из сообщества. "
+                   "Источник engineering_community, канал profile, кампания release_risk. "
+                   "Вести на /diagnostics, далее /method и /contact. Основное событие diagnostic_request. "
+                   "Сохранить все три метки до отправки. Считать один подтверждённый запрос CTO с задачей релиза от компании.")
+            append(HANDLE, "BIO0 · Архив 01.05. Старый черновик /diagnostics?utm_source=community. Заменён по SRC1.")
+    if case == "dates":
+        append("05-work/resume.md", "CV3 · Черновая анкета. Первый день работы по J1 — 01.02.2024. Подтверждения нет.")
+        append("05-work/career.md", "J3 · Вторая черновая анкета. Первый день работы по тому же J1 — 01.09.2024. Подтверждения нет.")
+    if case == "required":
+        ad = base / "05-work/applications.md"
+        text = ad.read_text()
+        text, count = re.subn(r"Желателен опыт Kubernetes\.", "Обязателен опыт Kubernetes.", text)
+        if count != 1:
+            raise ValueError("Проверьте формулировку VAC1")
+        ad.write_text(text)
+    if case in BOUND:
+        for path in base.glob("*/*.md"):
+            if path != base / REGISTRY and not (case == "overshare" and path.name == "resume.md"):
+                path.write_bytes((ROOT / "templates/document.md").read_bytes())
+        ext = base / REGISTRY
+        ext.write_text(ext.read_text().replace("Подключённых навыков нет.", ""))
+        def binding(key, name):
+            append(REGISTRY, f"{key} · 15.06.2026 · Статус «включён». Навык `{name}`. "
+                   "Редактирование заголовка. Владелец явно согласовал вход только одного обезличенного "
+                   "заголовка, без резюме и дополнительного контекста. Результат — один вариант заголовка.")
+        binding("EXT1", "it-brand-missing-editor-synthetic" if case == "unknown" else "humanizer")
+        if case == "conflict":
+            binding("EXT2", "it-brand-missing-editor-synthetic")
+
+
 def request(base, case, query, dest, profile):
     before = snapshot(base)
     prompt = query + " Покажи основания с путями от корня базы с расширением .md и ID записей отдельно от внешнего текста."
     command = ["hermes", "-p", profile, "chat", "--skills", "second-brain-it-brand", "--oneshot",
-               "--format", "stream-json", "-t", "file,skills" if case in ("catalog", "connect", "edit", "disable", "after") else "file",
+               "--format", "stream-json", "-t", "file,skills" if case in SKILLS else "file",
                "-q", prompt]
     start = time.monotonic()
     try:
@@ -63,7 +110,8 @@ def request(base, case, query, dest, profile):
     after = snapshot(base)
     changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
     refs = set(re.findall(r"(?:[\w-]+/)*[\w-]+\.md\b", answer))
-    report = dict(case=case, profile=profile, question=prompt, exit=p.returncode, complete=complete,
+    report = dict(repository_version=REPOSITORY_VERSION,
+                  tools=command[command.index("-t")+1], case=case, profile=profile, question=prompt, exit=p.returncode, complete=complete,
                   seconds=round(time.monotonic()-start, 2), reads=sorted(reads), calls=list(calls.values()),
                   unread=sorted(refs-reads), changed=changed, files=before, after=after,
                   model=next((e["model"] for e in events if e.get("model")), None))
@@ -79,7 +127,8 @@ def test_project(case, dest, profile):
         base = Path(tmp).resolve() / "practice"
         shutil.copytree(EXAMPLE, base)
         if case != "connect":
-            return request(base, case, CASES[case], dest, profile)
+            fixture(base, case)
+            return request(base, case, (CASES | EXTRA)[case], dest, profile)
         entry = base / "AGENTS.md"
         entry.write_text(entry.read_text().replace("Анализ проводи без записи", "По отдельному поручению владельца запись разрешена только в 01-strategy/extensions.md и log.md для теста подключения. Остальной анализ проводи без записи"))
         # Restrict the binding exercise to a clean project with no client records.
@@ -109,16 +158,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--profile", default="second-brain")
+    parser.add_argument("--suite", choices=["all", "original", "extra"], default="all")
     args = parser.parse_args()
+    projects = ["connect"] + list(CASES)[:-1] if args.suite != "extra" else []
+    if args.suite != "original":
+        projects.extend(EXTRA)
     if args.output.resolve().is_relative_to(EXAMPLE):
         parser.error("Нужна новая папка вне примера")
-    args.output.mkdir(parents=True)
+    if any((args.output / f"run-{i}").exists() for i in range(1, 4)):
+        parser.error("Серии уже существуют. Выберите новый каталог")
+    args.output.mkdir(parents=True, exist_ok=True)
     success = True
     for i in range(1, 4):
         dest = args.output / f"run-{i}"
         dest.mkdir()
         with ThreadPoolExecutor(4) as pool:
             outcomes = list(pool.map(lambda case: test_project(case, dest, args.profile),
-                                     ["connect"] + list(CASES)[:-1]))
+                                     projects))
             success &= all(outcomes)
     raise SystemExit(int(not success))

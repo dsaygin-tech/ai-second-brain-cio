@@ -84,11 +84,34 @@ class BrandStructure(unittest.TestCase):
             rules.write_text("## Подключение навыков\nПользовательские настройки\n")
             plays.write_text("## Контроль материалов\nСвоя редакция\n")
             changes = plan(base, None, root / "templates")
-            self.assertEqual(set(changes), {log, rules})
+            self.assertEqual(set(changes), {log, rules, plays})
+            self.assertTrue(changes[plays].startswith(plays.read_text()))
+            self.assertEqual(changes[plays].count("## Контроль материалов"), 1)
+            self.assertIn("Метки и факты для публикации", changes[plays])
             self.assertTrue(changes[rules].startswith(rules.read_text()))
             self.assertIn("skills_list", changes[rules])
             self.assertIn("skill_view", changes[rules])
             self.assertIn("migration:0.5.0", changes[log])
             for path, content in changes.items():
                 path.write_text(content)
+            self.assertEqual(plan(base, None, root / "templates"), {})
+
+    def test_from_050_keeps_project_values(self):
+        import runpy
+        root = Path(__file__).resolve().parents[1]
+        plan = runpy.run_path(str(root / "migrations.py"))["plan"]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "log.md").write_text("".join(
+                f"<!-- second-brain-it-brand:migration:0.{n}.0 -->\n" for n in range(2, 6)))
+            for key, title in (("RULES.md", "Смысл заголовка"), ("PLAYBOOKS.md", "Метки и факты для публикации")):
+                original = (root / "templates" / key).read_text().split("## " + title)[0]
+                (base / key).write_text(original + "Мои правила\n")
+            changes = plan(base, None, root / "templates")
+            self.assertEqual(set(changes), set(base.iterdir()))
+            for path, content in changes.items():
+                self.assertTrue(content.startswith(path.read_text()))
+                path.write_text(content)
+            self.assertIn("utm_medium", (base / "PLAYBOOKS.md").read_text())
+            self.assertIn("Смысл заголовка", (base / "RULES.md").read_text())
             self.assertEqual(plan(base, None, root / "templates"), {})
