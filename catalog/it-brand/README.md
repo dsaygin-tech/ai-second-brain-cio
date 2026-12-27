@@ -105,3 +105,5 @@ python3 -Bu catalog/it-brand/scripts/evaluate.py --profile second-brain --repeat
 ```bash
 python3 -B catalog/it-brand/scripts/check_claims.py catalog/it-brand/reports/2026-12-27-v040
 ```
+
+[Приёмка личного бренда и навыков 0.4.0](reports/2026-12-27-brand-v040/README.md) · [Результаты 24 испытаний в CSV](reports/2026-12-27-brand-v040/scores.csv). В первой серии стенд отметил раннюю загрузку инструкции редактора. Команда проверки в [руководстве по испытаниям](tests/brand.md) воспроизводит это замечание без обращения к модели.
