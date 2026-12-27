@@ -97,6 +97,37 @@ class BrandStructure(unittest.TestCase):
                 path.write_text(content)
             self.assertEqual(plan(base, None, root / "templates"), {})
 
+    def test_episode_upgrade_from_070(self):
+        import runpy
+        root = Path(__file__).resolve().parents[1]
+        plan = runpy.run_path(str(root / "migrations.py"))["plan"]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            log = base / "log.md"
+            log.write_text("".join(
+                f"<!-- second-brain-it-brand:migration:0.{n}.0 -->\n" for n in range(2, 8)))
+            sections = {"RULES.md": "Согласование рабочего эпизода",
+                        "PLAYBOOKS.md": "Разбор рабочего эпизода"}
+            for name, title in sections.items():
+                template = (root / "templates" / name).read_text()
+                old, heading, _ = template.partition("## " + title)
+                self.assertTrue(heading)
+                (base / name).write_text(old + "Моя заметка\n")
+            changes = plan(base, None, root / "templates")
+            self.assertEqual(set(changes), {log, base / "RULES.md", base / "PLAYBOOKS.md"})
+            for path, content in changes.items():
+                self.assertTrue(content.startswith(path.read_text()))
+                path.write_text(content)
+            for name, title in sections.items():
+                heading = "## " + title
+                new = (base / name).read_text()
+                self.assertEqual(new.count(heading), 1)
+                template = (root / "templates" / name).read_text()
+                expected = template.partition(heading)[2].split("\n## ", 1)[0].strip()
+                self.assertEqual(new.partition(heading)[2].split("\n## ", 1)[0].strip(), expected)
+            self.assertEqual(log.read_text().count("migration:0.8.0"), 1)
+            self.assertEqual(plan(base, None, root / "templates"), {})
+
     def test_from_050_keeps_project_values(self):
         import runpy
         root = Path(__file__).resolve().parents[1]

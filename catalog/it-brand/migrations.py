@@ -38,6 +38,8 @@ def plan(base, entry, templates):
             ("0.5.0", "Порядок вызова расширения", "Контроль материалов"),
             ("0.6.0", "Смысл заголовка", "Метки и факты для публикации"),
             ("0.7.0", "Условия публикации и сокращения", "Проверка маршрута и вклада"),
+            ("0.8.0", "Согласование рабочего эпизода", "Разбор рабочего эпизода"),
+            ("0.8.1", "Границы поиска в базе", "Локальная проверка записи"),
         ):
             token = f"<!-- second-brain-it-brand:migration:{release} -->"
             if token in journal:
@@ -55,6 +57,18 @@ def plan(base, entry, templates):
                 names.append(name)
             if names:
                 changes[log] = current(log) + f"\n{date.today()} · IT-brand {release} · {', '.join(names)} {token}\n"
+        # Replace only the old operator commands, preserving surrounding local notes.
+        rules_path = base / "RULES.md"
+        old = current(rules_path)
+        updated = old.replace(
+            "Перед массовыми правками сделай копию через `./brain.sh backup it-brand/имя` из репозитория и проверь её через backups.",
+            "Перед массовыми правками дождись, пока владелец сделает копию через `./brain.sh backup it-brand/имя` из репозитория и проверит её через backups.",
+        ).replace(
+            "Выполни из репозитория `./brain.sh check it-brand/имя` с фактическим именем проекта.",
+            "Для отдельной проверки предложи владельцу выполнить из репозитория `./brain.sh check it-brand/имя` с фактическим именем проекта.",
+        )
+        if updated != old:
+            changes[rules_path] = updated
         return changes
 
     def current(path):
