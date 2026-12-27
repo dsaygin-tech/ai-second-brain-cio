@@ -4,6 +4,7 @@ from datetime import datetime
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -11,6 +12,7 @@ import tempfile
 
 import agents
 import manage
+import profile_config
 
 ROOT = Path(os.getenv("SECOND_BRAIN_HOME") or Path.home() / "Documents/SecondBrains").expanduser().resolve()
 DEFAULT = manage.NAME.removeprefix("second-brain-")
@@ -25,12 +27,16 @@ def safe(path):
     return path
 
 
-def run(package, script, *args):
+def run(package, script, *args, quiet=False):
     skills = package.parent
     if skills.name == "note-taking":
         skills = skills.parent
-    subprocess.run([sys.executable, "-B", package / "scripts" / script, *args],
-                   env=dict(os.environ, HERMES_HOME=str(skills.parent)), check=True)
+    result = subprocess.run([sys.executable, "-B", package / "scripts" / script, *args],
+                            env=dict(os.environ, HERMES_HOME=str(skills.parent)),
+                            stdout=subprocess.PIPE if quiet else None, text=True)
+    if result.returncode and quiet:
+        print(result.stdout, file=sys.stderr)
+    result.check_returncode()
 
 
 def validate(base, skill, legacy=False):
@@ -56,20 +62,20 @@ def validate(base, skill, legacy=False):
                 raise ValueError(f"Чужой блок в {entry}")
 
 
-def check(package, base):
-    run(package, "brain_check.py", "check", base)
+def check(package, base, quiet=False):
+    run(package, "brain_check.py", "check", base, quiet=quiet)
     entry = manage.brain_check.hermes_entry(base)
     if not entry or entry.parent != base:
         raise ValueError("Нужен локальный входной файл Hermes")
 
 
-def initialize(base, skill, package, agent):
+def initialize(base, skill, package, agent, files=None):
     if base.exists():
         raise ValueError(f"Путь уже существует: {base}")
     base.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".brain-", dir=base.parent) as tmp:
         stage = Path(tmp) / base.name
-        run(package, "brain_check.py", "init", stage)
+        run(package, "brain_check.py", "init", stage, quiet=files is not None)
         block = (package / "templates/entry-block.md").read_text(encoding="utf8")
         with (stage / "AGENTS.md").open("x", encoding="utf8") as out:
             out.write(block.replace("{{АБСОЛЮТНЫЙ_ПУТЬ}}", str(base)))
@@ -80,10 +86,13 @@ def initialize(base, skill, package, agent):
                 log.write(f"\n<!-- {skill}:init:{version[1]} -->\n")
         agents.bind(stage, base.parent.name, agent, package)
         validate(stage, skill)
-        check(package, stage)
+        check(package, stage, quiet=files is not None)
         if base.exists() or base.is_symlink():
             raise ValueError("Путь уже занят")
-        stage.rename(base)
+        if agents.owner(stage, base.parent.name) != agent:
+            raise ValueError("Не удалось проверить привязку агента")
+        with profile_config.configure(files or {}, base.parent.parent):
+            stage.rename(base)
     print("Создан проект:", base)
 
 
@@ -212,8 +221,52 @@ def projects(directory):
                 yield p
 
 
+def wizard(args):
+    def ask(label, default):
+        return input(f"{label} [{default}]: ").strip() or str(default)
+
+    print("Настройка Second Brain. Enter принимает значение в скобках.")
+    context = args.context or ask("Контекст (" + ", ".join(manage.CATALOG) + ")", DEFAULT)
+    if not re.fullmatch(CONTEXT, context):
+        raise ValueError("Недопустимый контекст")
+    skill = "second-brain-" + context
+    choices = []
+    for agent in agents.available():
+        try:
+            agents.package(agent, skill)
+        except (ValueError, OSError):
+            continue
+        choices.append(agent)
+    if not choices:
+        raise ValueError(f"Установите {skill} в профиль Hermes (./install.sh --context {context} --agent ИМЯ)")
+    preferred = "second-brain" if "second-brain" in choices else choices[0]
+    agent = args.agent or ask("Профиль Hermes (" + ", ".join(choices) + ")", preferred)
+    package = agents.package(agent, skill)
+    home = agents.profile(agent)
+    files = profile_config.settings(home)
+    entry = profile_config.env_entry(files[home / ".env"] or "")
+    default = entry.value if entry and entry.value else ROOT
+    root = Path(ask("Общий каталог баз", default)).expanduser().resolve()
+    name = ask("Имя нового проекта", "company-a")
+    if not re.fullmatch(PROJECT, name):
+        raise ValueError("Недопустимое имя проекта")
+    base = safe(safe(root / context) / name)
+    initialize(base, skill, package, agent, files)
+    print(f"Локальное подключение проверено: {context}/{name} → {agent} ({skill})")
+    print(f"Настройки проверены: {home / '.env'}, {home / 'config.yaml'}")
+    print("Начните новую сессию Hermes:")
+    if root != ROOT:
+        print("export SECOND_BRAIN_HOME=" + shlex.quote(str(root)))
+    print("./brain.sh open " + shlex.quote(f"{context}/{name}"))
+    print("\nСтартовый промпт:")
+    print(f"Используй навык {skill}. Проведи первичное интервью по проекту «{name}». "
+          "База уже создана. Прочитай INDEX.md и RULES.md, проверь существующие записи. "
+          "Работай только с этой базой. Начни с вопроса о ближайшем решении, "
+          "которое мне предстоит принять. Задавай по одному вопросу.")
+
+
 def main():
-    parser = argparse.ArgumentParser(prog=os.getenv("BRAIN_COMMAND", "brain.sh"), description="Проекты Second Brain", allow_abbrev=False)
+    parser = argparse.ArgumentParser(prog=os.getenv("BRAIN_COMMAND", "brain.sh"), description="Проекты Second Brain. Для пошаговой настройки запустите init без имени проекта.", allow_abbrev=False)
     parser.add_argument("action", choices="agents bind init list open check backup backups restore migrate".split())
     parser.add_argument("project", nargs="?", help="контекст/проект или проект CIO")
     parser.add_argument("snapshot", nargs="?", help="ID копии для restore")
@@ -227,6 +280,9 @@ def main():
             parser.error("agents не требует параметров")
         for agent in agents.available():
             print(agent)
+        return 0
+    if args.action == "init" and args.project is None and not (args.apply or args.all):
+        wizard(args)
         return 0
     if args.action in ("bind", "init") and not args.agent:
         parser.error("Укажите профиль Hermes через --agent")
@@ -271,5 +327,7 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except (KeyboardInterrupt, EOFError):
+        sys.exit("\nНастройка прервана.")
     except ERRORS as error:
         sys.exit(f"Ошибка: {error}")

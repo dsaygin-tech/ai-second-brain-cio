@@ -8,8 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import brain_check as brain
 import hermes_eval as ev
+from hermes_eval import brain_check as brain
 
 
 class BrainTests(unittest.TestCase):

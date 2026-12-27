@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""second-brain-cio — проверка базы знаний (только стандартная библиотека Python 3.9+).
+"""Second Brain — проверка базы знаний (только стандартная библиотека Python 3.9+).
 
   python3 brain_check.py init <новая папка>  # шаблоны без входного файла
   python3 brain_check.py inventory <папка>   # режим Б: файлы, дубли, похожие имена
@@ -21,7 +21,12 @@ SKIP_DIRS = {".git", ".obsidian", "node_modules", "__pycache__", ".trash"}
 SERVICE = {"PLAYBOOKS.md", "INDEX.md", "RULES.md", "log.md", "README.md"}
 REQUIRED_FIELDS = ("status", "source", "confirmed_by", "checked")
 WIKI_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
-SKILL = "second-brain-cio"
+ROOT = Path(__file__).resolve().parents[1]
+# The repository defaults to CIO. Installed skills carry their own metadata.
+PACKAGE = ROOT / "catalog/cio" if (ROOT / "catalog").is_dir() else ROOT
+SKILL = next(line.split()[1] for line in (PACKAGE / "SKILL.md").read_text(encoding="utf8").splitlines()
+             if line.startswith("name: "))
+CIO = SKILL == "second-brain-cio"
 IDENTITY = f"<!-- second-brain:skill={SKILL} -->"
 START, END = f"<!-- {SKILL}:start -->", f"<!-- {SKILL}:end -->"
 OLD_START, OLD_END = "<!-- second-brain:start -->", "<!-- second-brain:end -->"
@@ -136,7 +141,9 @@ def check(base):
         tags = [s.strip() for s in read(index).splitlines() if s.strip().startswith("<!-- second-brain:skill=")]
         if tags and tags != [IDENTITY]:
             errors.append("Чужая или неоднозначная метка навыка в INDEX.md")
-        if not tags and not all((base / name).is_file() for name in (
+        if not tags and not CIO:
+            errors.append(f"Нет метки {SKILL}")
+        elif not tags and not all((base / name).is_file() for name in (
             "07-governance/mandate.md", "02-finance/budget.md", "08-resources/investments.md"
         )):
             errors.append("Не удалось определить базу CIO")
@@ -178,7 +185,7 @@ def check(base):
             seen_entries.add(f.stat().st_ino)
             text = read(f)
             markers = re.findall(r"<!-- second-brain[^>]*?:(?:start|end) -->", text)
-            if markers and markers not in ([START, END], [OLD_START, OLD_END]):
+            if markers and markers != [START, END] and not (CIO and markers == [OLD_START, OLD_END]):
                 errors.append(f"{n}: чужие, повторные или некорректные маркеры Second Brain")
             c = text.count(START) + text.count(OLD_START)
             if c:
@@ -203,7 +210,7 @@ def check(base):
 
 def initialize(base):
     """Создать только новую базу. Входной файл подключается отдельным шагом."""
-    templates = Path(__file__).resolve().parents[1] / "templates"
+    templates = PACKAGE / "templates"
     index = read(templates / "INDEX.md")
     document = read(templates / "document.md")
     pages = {

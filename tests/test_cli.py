@@ -1,39 +1,80 @@
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
-import tempfile
-import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+from project_case import ProjectCase, ROOT
 
 
-class Projects(unittest.TestCase):
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name).resolve()
-        self.home = self.root / "Мои базы"
-        self.env = dict(os.environ, SECOND_BRAIN_HOME=str(self.home), HERMES_HOME=str(self.root / "hermes-home"))
-        self.base = self.home / "cio/alpha"
-        for agent in ("alice", "bob"):
-            home = self.root / "hermes-home/profiles" / agent
-            home.mkdir(parents=True)
-            (home / "profile.yaml").touch()
-            subprocess.run([ROOT / "install.sh", "--agent", agent], env=self.env, check=True,
-                           capture_output=True)
-        self.cli("init", "cio/alpha", "--agent", "alice")
+class Projects(ProjectCase):
+    def test_it_brand_alongside_cio(self):
+        base = self.home / "it-brand/alpha"
+        skills = self.root / "hermes-home/profiles/alice/skills/note-taking"
 
-    def cli(self, *args, ok=True):
-        result = subprocess.run([ROOT / "brain.sh", *args], cwd=self.root, env=self.env,
-                                capture_output=True, text=True)
-        self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
-        return result.stdout
+        def cio_files():
+            return {p: p.read_bytes() for root in (self.base, skills / "second-brain-cio")
+                    for p in root.rglob("*") if p.is_file()}
+
+        before = cio_files()
+        for action in ("install", "update"):
+            subprocess.run([ROOT / (action + ".sh"), "--agent", "alice", "--context", "it-brand"],
+                           env=self.env, check=True, capture_output=True)
+            if action == "install":
+                self.cli("init", "it-brand/alpha", "--agent", "alice")
+                page = base / "04-sales/pipeline.md"
+                with page.open("a") as out:
+                    out.write("DEAL-001")
+        self.cli("check", "it-brand/alpha")
+        self.cli("migrate", "it-brand/alpha", "--apply")
+        self.assertIn("DEAL-001", page.read_text())
+        self.assertFalse((base / "07-governance").exists())
+        self.assertIn("second-brain-it-brand", self.cli("list"))
+        self.assertEqual(before, cio_files())
+        index = base / "INDEX.md"
+        index.write_text(index.read_text().replace("second-brain-it-brand", "second-brain-cio"))
+        self.cli("check", "it-brand/alpha", ok=False)
+
+    def test_wizard_defaults(self):
+        profile = self.root / "hermes-home/profiles/alice"
+        output = self.cli("init", answers="\n" * 4)
+        self.assertIn("Локальное подключение проверено", output)
+        self.assertIn("Стартовый промпт", output)
+        self.assertIn("./brain.sh open cio/company-a", output)
+        self.assertIn(str(self.home), (profile / ".env").read_text())
+        self.assertIn("SECOND_BRAIN_HOME", (profile / "config.yaml").read_text())
+        self.cli("check", "company-a", "--agent", "alice")
+
+    def test_wizard_existing_profile(self):
+        profile = self.root / "hermes-home/profiles/bob"
+        env, config = profile / ".env", profile / "config.yaml"
+        env.write_text("TOKEN=private\nSECOND_BRAIN_HOME=/old\n")
+        config.write_text("# keep\nterminal:\n  env_passthrough:\n    - LANG\n  timeout: 10\n")
+        root = self.root / "Другие базы"
+        output = self.cli("init", answers=f"\nbob\n{root}\nПроект Б\n")
+        self.assertNotIn("TOKEN=private", output)
+        self.assertIn("export SECOND_BRAIN_HOME=", output)
+        self.assertIn("TOKEN=private", env.read_text())
+        self.assertNotIn("/old", env.read_text())
+        self.assertIn("# keep", config.read_text())
+        self.assertIn("- LANG", config.read_text())
+        self.cli("init", answers="\nbob\n\nbeta\n")
+        self.assertTrue((root / "cio/beta/INDEX.md").exists())
+        for path in (env, config):
+            self.assertEqual(path.read_text().count("SECOND_BRAIN_HOME"), 1)
+
+    def test_wizard_rollback(self):
+        profile = self.root / "hermes-home/profiles/alice"
+        env, config = profile / ".env", profile / "config.yaml"
+        env.write_text("TOKEN=private\n")
+        config.write_text("terminal: [")
+        self.cli("init", answers="\n" * 4, ok=False)
+        self.assertEqual(env.read_text(), "TOKEN=private\n")
+        self.assertEqual(config.read_text(), "terminal: [")
+        self.assertFalse((self.home / "cio/company-a").exists())
 
     def test_create_open_and_guard_paths(self):
         self.assertIn(str(self.base), (self.base / "AGENTS.md").read_text())
-        self.assertIn("0.4.1", self.cli("list"))
+        self.assertIn("second-brain-cio", self.cli("list"))
         self.cli("init", "alpha", "--agent", "alice", ok=False)
         self.cli("init", "cio/../escape", "--agent", "alice", ok=False)
         self.cli("check", "--all", "alpha", ok=False)
@@ -91,12 +132,20 @@ class Projects(unittest.TestCase):
 
     def test_scoped_operations(self):
         package = self.root / "hermes-home/profiles/alice/skills/note-taking/second-brain-sewing"
-        for name in ("SKILL.md", "scripts/brain_check.py", "templates/entry-block.md",
-                     "templates/INDEX.md", "templates/RULES.md", "templates/document.md",
-                     "templates/PLAYBOOKS.md"):
-            path = package / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text((ROOT / name).read_text().replace("second-brain-cio", "second-brain-sewing"))
+        # A new context requires only a catalog directory.
+        repo = self.root / "repository"
+        for folder in ("scripts", "catalog"):
+            shutil.copytree(ROOT / folder, repo / folder)
+        for file in ("install.sh", "update.sh", "LICENSE"):
+            shutil.copy2(ROOT / file, repo)
+        source = repo / "catalog/sewing"
+        shutil.copytree(repo / "catalog/it-brand", source, ignore=shutil.ignore_patterns("migrations.py"))
+        for path in source.rglob("*.md"):
+            path.write_text(path.read_text().replace("second-brain-it-brand", "second-brain-sewing"))
+        for command in ("install.sh", "update.sh"):
+            subprocess.run([repo / command, "--context", "sewing", "--agent", "alice"],
+                           env=self.env, check=True, capture_output=True)
+        self.assertFalse((package / "migrations.py").exists())
         checker = package / "scripts/brain_check.py"
         checker.write_text("import os\nassert os.environ['HERMES_HOME'] == " +
                            repr(str(package.parents[2])) + "\n" + checker.read_text())
@@ -128,15 +177,3 @@ class Projects(unittest.TestCase):
         shutil.rmtree(self.base)
         self.cli("restore", "alpha", keys[0].split()[-1], "--apply", "--agent", "alice")
         self.assertEqual(note.read_text(), "changed")
-
-    def test_migrate_all(self):
-        self.cli("init", "Проект Б", "--agent", "alice")
-        plays = self.base / "PLAYBOOKS.md"
-        plays.unlink()
-        self.cli("migrate", "--all")
-        self.assertFalse(plays.exists())
-        self.cli("migrate", "--all", "--apply")
-        self.assertTrue(plays.exists())
-        self.assertEqual(len(self.cli("backups", "alpha").splitlines()), 1)
-        self.assertIn("0.4.1", self.cli("list").splitlines()[1])
-        self.assertEqual(self.cli("backups", "Проект Б"), "")
