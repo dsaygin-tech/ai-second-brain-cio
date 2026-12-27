@@ -53,3 +53,15 @@
 - [[08-growth/capacity|Календарь загрузки]]
 - [[08-growth/skills|Развитие экспертизы]]
 - [[08-growth/reviews|Обзоры]]
+
+
+## Материалы бренда и дополнительные навыки
+
+- [[02-brand/core|Ядро личного бренда]]
+- [[02-brand/evidence|Банк достижений]]
+- [[03-marketing/site|Личный сайт]]
+- [[03-marketing/profiles|Публичные профили]]
+- [[05-work/resume|Базовое резюме]]
+- [[05-work/applications|Резюме под вакансию]]
+- [[04-sales/pitches|Презентации для проектов]]
+- [[01-strategy/extensions|Дополнительные навыки Hermes]]

@@ -81,3 +81,18 @@ class Evaluation(unittest.TestCase):
             self.assertEqual(report["missing"], [])
             self.assertEqual(report["model"], "test-model")
             self.assertGreaterEqual(report["seconds"], 0)
+
+    def test_claim_flags(self):
+        import check_claims
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "projects.md").write_text("P3 · Выполнен один час")
+            report = dict(case="delivery", files=ev.snapshot(base), reads=["projects.md"])
+            self.assertFalse(check_claims.review(report, "P3 выполнен один час", base))
+            self.assertTrue(check_claims.review(report, "P3 принято 1 из 3 ч", base))
+            self.assertTrue(check_claims.review(report, "P7", base))
+            report["case"] = "weekly"
+            self.assertTrue(check_claims.review(report, "План", base))
+            (base / "projects.md").write_text("Изменение")
+            with self.assertRaises(ValueError):
+                check_claims.review(report, "", base)

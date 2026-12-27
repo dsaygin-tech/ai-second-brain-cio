@@ -16,10 +16,16 @@ class BrandStructure(unittest.TestCase):
                 subprocess.run([repo / command[0], *command[1:]], env=env, check=True, capture_output=True)
             base = Path(tmp) / "bases/it-brand/practice"
             pages = list(base.glob("*/*.md"))
-            self.assertEqual(len(pages), 25)
+            self.assertEqual(len(pages), 33)
             self.assertEqual(len({page.parent for page in pages}), 8)
             for name in ("04-sales/pipeline", "05-work/career", "07-finance/cash", "08-growth/capacity"):
                 self.assertTrue((base / (name + ".md")).is_file())
+
+            for route in ("02-brand/core", "02-brand/evidence", "03-marketing/site",
+                          "03-marketing/profiles", "05-work/resume", "05-work/applications",
+                          "04-sales/pitches", "01-strategy/extensions"):
+                self.assertIn("## ", (base / (route + ".md")).read_text())
+            self.assertNotIn("включён", (base / "01-strategy/extensions.md").read_text())
 
             rules = base / "RULES.md"
             plays = base / "PLAYBOOKS.md"
@@ -50,9 +56,17 @@ class BrandStructure(unittest.TestCase):
                 template = (root / "templates" / name).read_text()
                 self.assertEqual(template, (root / "examples/signal" / name).read_text())
                 (base / name).write_text(template.split("## " + title)[0] + "Моя заметка\n")
+            page = base / "02-brand/core.md"
+            page.parent.mkdir()
+            page.write_text("Моя формулировка бренда")
+            (base / "INDEX.md").write_text("# Моя карта\n")
             changes = plan(base, None, root / "templates")
-            self.assertEqual(set(changes), set(base.iterdir()))
+            self.assertNotIn(page, changes)
+            self.assertEqual(changes[base / "INDEX.md"].count("[[02-brand/core|"), 1)
+            self.assertIn(base / "RULES.md", changes)
             for path, text in changes.items():
-                self.assertTrue(text.startswith(path.read_text()))
+                if path.exists():
+                    self.assertTrue(text.startswith(path.read_text()))
+                path.parent.mkdir(exist_ok=True)
                 path.write_text(text)
             self.assertFalse(plan(base, None, root / "templates"))

@@ -1,4 +1,5 @@
 """Append missing guidance to existing practices, preserving local edits."""
+import re
 from datetime import date
 
 STEPS = (
@@ -31,4 +32,43 @@ def plan(base, entry, templates):
         if names:
             journal += f"\n{date.today()} · IT-brand {version} · {', '.join(names)} {marker}\n"
             changes[log] = journal
+    marker = "<!-- second-brain-it-brand:migration:0.4.0 -->"
+    if marker in journal:
+        return changes
+
+    def current(path):
+        if path in changes:
+            return changes[path]
+        return path.read_bytes().decode("utf8") if path.exists() else ""
+
+    added = []
+    for name, titles in (("RULES.md", ("Этапы и основания", "Подключение навыков")),
+                         ("PLAYBOOKS.md", ("Полнота плана", "Бренд и карьера"))):
+        path = base / name
+        template = (templates / name).read_text(encoding="utf8")
+        for title in titles:
+            heading = "## " + title
+            if heading not in current(path).splitlines():
+                section = template[template.index(heading):].split("\n## ", 1)[0]
+                changes[path] = current(path) + "\n\n" + section.rstrip() + "\n"
+                added.append(title)
+
+    index = base / "INDEX.md"
+    heading = "## Материалы бренда и дополнительные навыки"
+    routes = (templates / "INDEX.md").read_text(encoding="utf8").split(heading, 1)[1]
+    document = (templates / "document.md").read_text(encoding="utf8")
+    links = []
+    for route, title, fields in re.findall(r"^- \[\[([a-z0-9-]+/[a-z0-9-]+)\|([^\]]+)\]\] — (.+)$", routes, re.M):
+        page = base / (route + ".md")
+        if not page.exists():
+            changes[page] = document.replace("{{title}}", title).replace("{{fields}}", fields)
+            added.append(route)
+        if not re.search(r"\[\[" + re.escape(route) + r"(?:\.md)?[|#\]]", current(index)):
+            links.append(f"- [[{route}|{title}]]")
+    if links:
+        prefix = "" if heading in current(index).splitlines() else heading + "\n\n"
+        changes[index] = current(index) + "\n\n" + prefix + "\n".join(links) + "\n"
+        added.append("INDEX.md")
+    if added:
+        changes[log] = journal + f"\n{date.today()} · IT-brand 0.4.0 · {', '.join(added)} {marker}\n"
     return changes
