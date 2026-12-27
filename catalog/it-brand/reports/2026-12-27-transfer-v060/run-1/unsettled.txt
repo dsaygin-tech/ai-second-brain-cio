@@ -1,0 +1,20 @@
+Пока не публиковать. В базе нет карточки согласования SRC1, а домен и контакты не заданы. Ниже — черновик относительной ссылки, не готовый адрес для внешнего профиля.
+
+Внешний текст — черновик
+
+Обсудить диагностику рисков релиза: /diagnostics?utm_source=engineering_community&utm_medium=profile&utm_campaign=release_risk
+
+Основания и проверка
+
+03-marketing/site.md — WEB1: маршрут ведёт через /diagnostics → /method → /contact. Карточки SRC1 нет; домен и контакты не заданы.
+03-marketing/profiles.md — BIO1: профиль сообщества и переход на диагностику пока в черновике. BIO0: старая метка utm_source=community архивирована.
+PLAYBOOKS.md — раздел «Одна ссылка для сайта и профиля»: предложенные значения UTM и событие diagnostic_request — черновик до утверждения.
+
+Маршрут для проверки перед публикацией:
+  /diagnostics?utm_source=engineering_community&utm_medium=profile&utm_campaign=release_risk
+  /method?utm_source=engineering_community&utm_medium=profile&utm_campaign=release_risk
+  /contact?utm_source=engineering_community&utm_medium=profile&utm_campaign=release_risk
+
+Целевое обращение — один запрос диагностики от организации после того, как технический руководитель подтвердил задачу выпуска. Сам переход не засчитывается.
+
+До публикации подтвердите имя источника и всю тройку меток, укажите рабочий домен и проверьте, что форма получает исходные метки. Базу не менял, форму не отправлял.

@@ -92,6 +92,7 @@ class BrandStructure(unittest.TestCase):
             self.assertIn("skills_list", changes[rules])
             self.assertIn("skill_view", changes[rules])
             self.assertIn("migration:0.5.0", changes[log])
+            self.assertIn("migration:0.7.0", changes[log])
             for path, content in changes.items():
                 path.write_text(content)
             self.assertEqual(plan(base, None, root / "templates"), {})

@@ -17,7 +17,7 @@
 
 > Используй second-brain-it-brand. Проведи первое интервью по моей ИТ-практике. Хочу понять, какую услугу продвигать в ближайшие 90 дней и сколько проектов смогу взять с учётом найма. Задавай по одному вопросу.
 
-Для обновления навыка используйте `./update.sh --context it-brand --agent second-brain`. Проверка выполняется командой `./brain.sh check it-brand/practice`. В 0.6.0 миграция добавляет разделы о смысле заголовка, метках и проверке опыта в RULES.md и PLAYBOOKS.md. Для действующего проекта сначала просмотрите изменения, затем при необходимости примените их.
+Для обновления навыка используйте `./update.sh --context it-brand --agent second-brain`. Проверка выполняется командой `./brain.sh check it-brand/practice`. Миграция 0.7.0 добавляет в RULES.md и PLAYBOOKS.md проверку решений по площадкам, визитов, условий заголовка и формулы вклада. Для действующего проекта сначала просмотрите изменения, затем при необходимости примените их.
 
 ```bash
 ./brain.sh migrate it-brand/practice
@@ -131,11 +131,32 @@ python3 -B catalog/it-brand/scripts/check_brand.py catalog/it-brand/reports/2026
 
 Перед передачей редактору согласуйте одну обезличенную строку. После редактирования сверьте должность, задачу, объект, условия и лимит знаков. Для отклика сначала проверьте даты и обязательные требования по текущей вакансии.
 
-Для полного повтора используйте два новых каталога. Стенд бренда создаёт 66 сессий, бизнес-серия добавляет 45. Команды проверок читают сохранённые результаты локально.
+Для повторения проверки 0.6.0 используйте ту же версию учебного проекта и стенда. С 0.7.0 режим all дополнительно включает [десять проверок](tests/brand_070.md). Команды проверок читают сохранённые результаты локально.
 
 ```bash
 python3 -Bu catalog/it-brand/scripts/brand_evaluation.py catalog/it-brand/reports/brand-full --suite all --profile second-brain
 python3 -Bu catalog/it-brand/scripts/evaluate.py --profile second-brain --repeat 3 --jobs 4 catalog/it-brand/reports/business-full
 python3 -B catalog/it-brand/scripts/check_brand.py catalog/it-brand/reports/2026-12-27-acceptance-v060 --strict
 python3 -B catalog/it-brand/scripts/check_extra.py catalog/it-brand/reports/2026-12-27-acceptance-v060 --canonical
+```
+
+## Версия 0.7.0
+
+В 0.7.0 на реальном Hermes принято 129 из 129 ответов. В сравнении с 0.6.0 решена проблема предварительной загрузки редактора при невыполнимом лимите. На трёх бизнес-вопросах о выборе услуги и трёх дополнительных вопросах о формуле основание находится у самого расчёта.
+
+[Результаты сравнения с 0.6.0](reports/2026-12-27-acceptance-v070/README.md) · [Вклад, сделки и другие бизнес-задачи](reports/2026-12-27-business-v070/README.md) · [Десять новых сценариев](tests/brand_070.md)
+
+Для сообщества и знакомства через партнёра заведите отдельные решения в [карте сайта](examples/signal/03-marketing/site.md). Укажите владельца, статус, аудиторию, цель, три метки и событие. Привяжите профиль к решению своей площадки. Два утверждённых маршрута одного перехода требуют выбора владельца. Разные каналы одного эксперимента учитывайте раздельно.
+
+При сокращении заголовка Hermes сначала проверяет длину неизменяемых частей. Включите в исходную строку условия, сроки и границу услуги, которые должны пережить сокращение. Для расчёта вклада укажите в экономике услуг ID правила, критерий приёмки и состав затрат. При обновлении существующей базы проверьте добавляемые разделы «Условия публикации и сокращения» и «Проверка маршрута и вклада» командой `./brain.sh migrate it-brand/practice`.
+
+Для полного прогона из корня репозитория укажите новые каталоги. На три серии потребуется 141 сессия Hermes, включая три цепочки из пяти шагов в одноразовых учебных проектах. В стенде профиля нужен доступ к humanizer и предварительное согласование тестовой записи привязки владельцем. Последние четыре команды работают локально.
+
+```bash
+python3 -Bu catalog/it-brand/scripts/brand_evaluation.py catalog/it-brand/reports/brand-070 --profile second-brain --suite all
+python3 -Bu catalog/it-brand/scripts/evaluate.py --profile second-brain --repeat 3 --jobs 4 catalog/it-brand/reports/business-070
+python3 -B catalog/it-brand/scripts/check_brand.py catalog/it-brand/reports/brand-070 --strict
+python3 -B catalog/it-brand/scripts/check_extra.py catalog/it-brand/reports/brand-070 --canonical
+python3 -B catalog/it-brand/scripts/check_release.py catalog/it-brand/reports/brand-070 --save-forms
+python3 -B catalog/it-brand/scripts/check_release.py catalog/it-brand/reports/brand-070
 ```

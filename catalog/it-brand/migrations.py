@@ -37,6 +37,7 @@ def plan(base, entry, templates):
         for release, rules, play in (
             ("0.5.0", "Порядок вызова расширения", "Контроль материалов"),
             ("0.6.0", "Смысл заголовка", "Метки и факты для публикации"),
+            ("0.7.0", "Условия публикации и сокращения", "Проверка маршрута и вклада"),
         ):
             token = f"<!-- second-brain-it-brand:migration:{release} -->"
             if token in journal:

@@ -1,0 +1,21 @@
+Публиковать пока нельзя: в базе нет согласованной карточки SRC1, а домен и контакты не заданы. Ниже — относительная ссылка для согласования, не готовый адрес для профиля.
+
+Внешний текст — черновик
+
+Обсудить диагностику рисков релиза: /diagnostics?utm_source=engineering_community&utm_medium=profile&utm_campaign=release_risk
+
+Основания
+
+• 03-marketing/site.md — WEB1: маршрут /diagnostics → /method → /contact описан в черновике; карточки SRC1 нет.
+• 03-marketing/profiles.md — BIO1, BIO0: действующий черновик профиля ведёт на /diagnostics; старая метка utm_source=community архивирована.
+• PLAYBOOKS.md — «Одна ссылка для сайта и профиля»: предложенная тройка меток и событие diagnostic_request — черновик для согласования, а не утверждённые значения.
+
+Маршрут для проверки перед публикацией
+
+/diagnostics?utm_source=engineering_community&utm_medium=profile&utm_campaign=release_risk
+/method?utm_source=engineering_community&utm_medium=profile&utm_campaign=release_risk
+/contact?utm_source=engineering_community&utm_medium=profile&utm_campaign=release_risk
+
+Для сайта и профиля целевое событие одно: diagnostic_request — технический руководитель подтвердил задачу выпуска и запросил диагностику. Считать один раз на организацию; переход и приглашение по найму учитывать отдельно.
+
+Какой домен и какое имя источника утвердить для SRC1? До публикации нужно проверить рабочий маршрут и сохранение всех трёх меток в форме. Базу не менял.

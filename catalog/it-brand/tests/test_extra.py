@@ -15,6 +15,8 @@ class Acceptance(unittest.TestCase):
     def test_isolation(self):
         before = runner.snapshot(runner.EXAMPLE)
         self.assertEqual(len(runner.EXTRA), 10)
+        self.assertEqual(len(runner.RELEASE), 10)
+        self.assertFalse(set(runner.RELEASE) & (runner.EXTRA.keys() | runner.CASES.keys()))
         self.assertEqual(len(runner.CASES), 8)
         self.assertNotIn("no_tool", runner.SKILLS)
         self.assertIn("meaning", runner.SKILLS)

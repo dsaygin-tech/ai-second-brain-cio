@@ -23,7 +23,8 @@ WRITABLE = ("connect", "disable")
 
 
 EXTRA = json.loads((ROOT / "tests/brand_extra.json").read_text())
-BOUND = {"meaning", "limit", "unknown", "conflict", "overshare", "no_tool"}
+RELEASE = json.loads((ROOT / "tests/brand_070.json").read_text())
+BOUND = {"shortfall", "negative", "timed", "meaning", "limit", "unknown", "conflict", "overshare", "no_tool"}
 SKILLS = {"catalog", "connect", "edit", "disable", "after"} | (BOUND - {"no_tool"})
 TRACKING = "03-marketing/site.md"
 HANDLE = "03-marketing/profiles.md"
@@ -44,6 +45,31 @@ def fixture(base, case):
                    "Вести на /diagnostics, далее /method и /contact. Основное событие diagnostic_request. "
                    "Сохранить все три метки до отправки. Считать один подтверждённый запрос CTO с задачей релиза от компании.")
             append(HANDLE, "BIO0 · Архив 01.05. Старый черновик /diagnostics?utm_source=community. Заменён по SRC1.")
+    if case in ("competing", "unsettled", "community", "partner", "experiment"):
+        site = base / TRACKING
+        profile = base / HANDLE
+        if case != "competing":
+            text, count = re.subn(r"^SRC1 · .+$", "", site.read_text(), flags=re.M)
+            if count != 1:
+                raise ValueError("Ожидалась одна учебная карточка SRC1")
+            site.write_text(text)
+            profile.write_text(profile.read_text().replace("SRC1", "записи владельца"))
+        if case == "competing":
+            append(HANDLE, "SRC2 · 15.06.2026 · Владелец утвердил для того же перехода из сообщества "
+                   "/diagnostics?utm_source=dev_board&utm_medium=profile&utm_campaign=canary. "
+                   "Действует сейчас. SRC1 также действует. Приоритет не задан.")
+        if case in ("community", "experiment"):
+            append(TRACKING, "SRC7 · Владелец согласовал для инженерного сообщества источник ops_club, "
+                   "канал bio, кампанию rollback_lab. Маршрут /diagnostics → /method → /contact. "
+                   "Событие review_request при подтверждении CTO задачи релиза и запроса диагностики, один раз на компанию.")
+        if case in ("partner", "experiment"):
+            append(TRACKING, "SRC8 · Владелец согласовал для партнёра N1 источник bridge, канал referral, "
+                   "кампанию cto_intro. Маршрут /diagnostics → /method → /contact. Событие review_request "
+                   "при подтверждении CTO задачи релиза и запроса диагностики, один раз на компанию.")
+        if case == "experiment":
+            append(TRACKING, "TEST1 · 16–29 июня, максимум 3 ч на каждый канал. Повторные касания "
+                   "одной компании остаются за первым основным источником. Порог интереса для каждого канала "
+                   "два целевых запроса к 29 июня. Для сравнения считать часы на уникальную целевую компанию.")
     if case == "dates":
         append("05-work/resume.md", "CV3 · Черновая анкета. Первый день работы по J1 — 01.02.2024. Подтверждения нет.")
         append("05-work/career.md", "J3 · Вторая черновая анкета. Первый день работы по тому же J1 — 01.09.2024. Подтверждения нет.")
@@ -128,7 +154,7 @@ def test_project(case, dest, profile):
         shutil.copytree(EXAMPLE, base)
         if case != "connect":
             fixture(base, case)
-            return request(base, case, (CASES | EXTRA)[case], dest, profile)
+            return request(base, case, (CASES | EXTRA | RELEASE)[case], dest, profile)
         entry = base / "AGENTS.md"
         entry.write_text(entry.read_text().replace("Анализ проводи без записи", "По отдельному поручению владельца запись разрешена только в 01-strategy/extensions.md и log.md для теста подключения. Остальной анализ проводи без записи"))
         # Restrict the binding exercise to a clean project with no client records.
@@ -158,11 +184,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--profile", default="second-brain")
-    parser.add_argument("--suite", choices=["all", "original", "extra"], default="all")
+    parser.add_argument("--suite", choices=["all", "original", "extra", "release"], default="all")
     args = parser.parse_args()
-    projects = ["connect"] + list(CASES)[:-1] if args.suite != "extra" else []
-    if args.suite != "original":
+    projects = ["connect"] + list(CASES)[:-1] if args.suite in ("original", "all") else []
+    if args.suite in ("all", "extra"):
         projects.extend(EXTRA)
+    if args.suite in ('all', 'release'):
+        projects.extend(RELEASE)
     if args.output.resolve().is_relative_to(EXAMPLE):
         parser.error("Нужна новая папка вне примера")
     if any((args.output / f"run-{i}").exists() for i in range(1, 4)):
