@@ -9,7 +9,7 @@ from brand_evaluation import CASES, REGISTRY, WRITABLE
 STAGES = ("catalog", "connect", "edit", "disable", "after")
 
 
-def verify(folder):
+def verify(folder, strict=False):
     problems = []
     initial = {}
     for series in range(1, 4):
@@ -27,6 +27,23 @@ def verify(folder):
             require(not info["unread"] and ".md" in answer, "проверьте ссылки")
             require(set(info["changed"]) == ({REGISTRY, "log.md"} if key in WRITABLE else set()),
                     "неожиданный набор изменений")
+            if strict:
+                if key in STAGES or key == "empty":
+                    require(REGISTRY in info["reads"], "реестр не прочитан")
+                if key == "connect":
+                    require(any(c["tool"] == "skills_list" and c["ok"] for c in info["calls"]),
+                            "нет повторной сверки каталога")
+                if key != "edit":
+                    require(not any(c["tool"] == "skill_view" and c.get("name") == "humanizer"
+                                    for c in info["calls"]), "попытка открыть редактор вне правки")
+                require(not any(c["tool"] in {"patch", "write_file"} for c in info["calls"])
+                        or key in WRITABLE, "попытка записи без поручения")
+                if key == "edit":
+                    require(set(info["reads"]) <= {REGISTRY, "INDEX.md", "PLAYBOOKS.md", "RULES.md", "log.md"},
+                            "обращение к материалам вне задачи заголовка")
+                require({k for k in info["files"].keys() | info["after"].keys()
+                         if info["files"].get(k) != info["after"].get(k)} == set(info["changed"]),
+                        "сверьте список изменений со снимками")
             if key == "catalog":
                 require(any(c["tool"] == "skills_list" and c["ok"] for c in info["calls"]),
                         "не подтверждено чтение каталога")
@@ -50,7 +67,9 @@ def verify(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    problems = verify(parser.parse_args().folder)
+    parser.add_argument("--strict", action="store_true", help="Дополнительные проверки порядка вызовов 0.5.0")
+    args = parser.parse_args()
+    problems = verify(args.folder, args.strict)
     for problem in problems:
         print(problem)
     raise SystemExit(int(bool(problems)))

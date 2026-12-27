@@ -33,7 +33,23 @@ def plan(base, entry, templates):
             journal += f"\n{date.today()} · IT-brand {version} · {', '.join(names)} {marker}\n"
             changes[log] = journal
     marker = "<!-- second-brain-it-brand:migration:0.4.0 -->"
-    if marker in journal:
+    def upgrade():
+        marker5 = "<!-- second-brain-it-brand:migration:0.5.0 -->"
+        if marker5 in journal:
+            return changes
+        names = []
+        for name, title in (("RULES.md", "Порядок вызова расширения"), ("PLAYBOOKS.md", "Контроль материалов")):
+            path = base / name
+            old = current(path)
+            heading = "## " + title
+            if heading in old.splitlines():
+                continue
+            template = (templates / name).read_text(encoding="utf8")
+            section = template[template.index(heading):].split("\n## ", 1)[0]
+            changes[path] = old + "\n\n" + section.rstrip() + "\n" if old else template
+            names.append(name)
+        if names:
+            changes[log] = current(log) + f"\n{date.today()} · IT-brand 0.5.0 · {', '.join(names)} {marker5}\n"
         return changes
 
     def current(path):
@@ -41,6 +57,8 @@ def plan(base, entry, templates):
             return changes[path]
         return path.read_bytes().decode("utf8") if path.exists() else ""
 
+    if marker in journal:
+        return upgrade()
     added = []
     for name, titles in (("RULES.md", ("Этапы и основания", "Подключение навыков")),
                          ("PLAYBOOKS.md", ("Полнота плана", "Бренд и карьера"))):
@@ -71,4 +89,4 @@ def plan(base, entry, templates):
         added.append("INDEX.md")
     if added:
         changes[log] = journal + f"\n{date.today()} · IT-brand 0.4.0 · {', '.join(added)} {marker}\n"
-    return changes
+    return upgrade()

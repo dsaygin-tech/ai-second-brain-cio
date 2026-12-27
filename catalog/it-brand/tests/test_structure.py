@@ -70,3 +70,25 @@ class BrandStructure(unittest.TestCase):
                 path.parent.mkdir(exist_ok=True)
                 path.write_text(text)
             self.assertFalse(plan(base, None, root / "templates"))
+
+    def test_existing_040_updates_only_missing_sections(self):
+        import runpy
+        root = Path(__file__).resolve().parents[1]
+        plan = runpy.run_path(str(root / "migrations.py"))["plan"]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            log = base / "log.md"
+            log.write_text("".join(f"<!-- second-brain-it-brand:migration:{v} -->\n" for v in ("0.2.0", "0.3.0", "0.4.0")))
+            rules = base / "RULES.md"
+            plays = base / "PLAYBOOKS.md"
+            rules.write_text("## Подключение навыков\nПользовательские настройки\n")
+            plays.write_text("## Контроль материалов\nСвоя редакция\n")
+            changes = plan(base, None, root / "templates")
+            self.assertEqual(set(changes), {log, rules})
+            self.assertTrue(changes[rules].startswith(rules.read_text()))
+            self.assertIn("skills_list", changes[rules])
+            self.assertIn("skill_view", changes[rules])
+            self.assertIn("migration:0.5.0", changes[log])
+            for path, content in changes.items():
+                path.write_text(content)
+            self.assertEqual(plan(base, None, root / "templates"), {})
